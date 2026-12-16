@@ -1,9 +1,9 @@
 /* The player guide, as if it were read in the game: the village behind, every topic a chat window,
    and the chat bar at the bottom. Loaded after theme.css. */
-@font-face { font-family: "Monocraft"; src: url("monocraft.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Monocraft"; src: url("https://cdn.fibo.lol/xqcupdates/media/mine/monocraft.ttf") format("truetype"); font-display: swap; }
 
 .guide { padding-bottom: 44px; background: #0b1030; }
-.guide::before { position: fixed; z-index: -2; inset: 0; background: url("village.webp") 50% 100% / cover no-repeat; content: ""; }
+.guide::before { position: fixed; z-index: -2; inset: 0; background: url("https://cdn.fibo.lol/xqcupdates/media/mine/village.webp") 50% 100% / cover no-repeat; content: ""; }
 /* Once you read on, the village dims like it does behind a menu. */
 .guide::after { position: fixed; z-index: -1; inset: 0; background: #070a18; content: ""; opacity: .68; pointer-events: none; }
 @supports (animation-timeline: scroll()) {

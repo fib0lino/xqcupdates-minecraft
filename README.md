@@ -2,7 +2,7 @@
 
 The website of the xQcUpdates Christmas Minecraft server: how to join, how to link a Discord account, and a guide to the player commands.
 
-Plain HTML, CSS and JavaScript. Everything that gets published is in `site/`.
+Plain HTML, CSS and JavaScript. Everything that gets published is in `site/`; pictures, fonts and videos are already hosted and linked.
 
 ## Run it
 
@@ -23,10 +23,7 @@ It goes live on a `workers.dev` address. For your own domain, add the `routes` l
 
 Any other static host works too: upload the contents of `site/`, without `site/mine/src`.
 
-Two things to set for the new address, in both `site/index.html` and `site/players.html`:
-
-- `og:image` has to be a full address, such as `https://your-domain/assets/share-card.jpg`, or Discord shows no picture.
-- Both pages ask search engines not to list them. Remove the `robots` line to change that.
+Both pages ask search engines not to list them. To change that, remove the `robots` line in `site/index.html` and `site/players.html`.
 
 ## Change it
 
@@ -45,6 +42,6 @@ npm install
 npm run build
 ```
 
-The photos on the tree load from `cdn.fibo.lol`, the address at the top of `people.js`. Everything else is in this repository.
+Pictures, fonts and videos load from `cdn.fibo.lol`, so there is nothing to upload. To use your own picture, put it in `site/` and change its link.
 
 See [CREDITS.md](CREDITS.md) for third-party work.

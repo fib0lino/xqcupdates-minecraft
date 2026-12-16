@@ -78,13 +78,13 @@
 
   /* ---------- Textures ---------- */
 
-  const here = document.currentScript.src.replace(/[^/]*$/, "");
+  const MEDIA = "https://cdn.fibo.lol/xqcupdates/media/mine/";
   const load = (file) => new Promise((resolve, reject) => {
     const img = new Image();
-    img.crossOrigin = "anonymous"; // in case the files are served from another domain
+    img.crossOrigin = "anonymous"; // drawn on a canvas, and served from another domain
     img.onload = () => resolve(img);
     img.onerror = reject;
-    img.src = here + file;
+    img.src = MEDIA + file;
   });
   let blocksImg, itemsImg, crackImg, dustImg;
 
