@@ -7,7 +7,7 @@
   "scripts": {
     "start": "python3 -m http.server 8124 --bind 127.0.0.1 --directory site",
     "build": "esbuild site/mine/src/hero.js --bundle --minify --format=iife --loader:.png=dataurl --legal-comments=eof --outfile=site/mine/hero.bundle.js",
-    "deploy": "npx -y wrangler deploy"
+    "deploy": "npx -y wrangler@4.173.1 deploy"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

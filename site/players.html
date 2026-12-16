@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="mine/players.css">
   <script src="discord-links.js" defer></script>
   <script src="mine/headings.js" defer></script>
-  <script src="mine/chat.js" defer></script>
+  <script src="mine/commands.js" defer></script>
 </head>
 <body class="holiday-guide has-world guide">
   <a class="skip-link" href="#player-tools">Skip to player tools</a>
@@ -50,115 +50,102 @@
         <a class="mc-btn" href="#travel">Teleport</a>
         <a class="mc-btn" href="#calls">Calls</a>
         <a class="mc-btn" href="#voice">Voice</a>
-        <a class="mc-btn" href="#extras">Chat and more</a>
+        <a class="mc-btn" href="#messages">Messages</a>
+        <a class="mc-btn" href="#extras">Extras</a>
       </nav>
       <p class="guide-address"><a class="discord-action" href="https://discord.com/channels/743547746316976259/1455193448695992445/1581470326745735228">Server address in #minecraft <span aria-hidden="true">↗</span></a></p>
     </section>
 
-    <div class="shell guide-chats">
-      <p class="chat-hint" hidden>Click a command to copy it, or type / in the chat below.</p>
-      <div class="chat-grid">
-        <section class="chat" id="chests" aria-labelledby="chest-title">
-          <header class="chat-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-chest.svg" width="32" height="32" alt=""><h2 id="chest-title">Lock and share chests</h2><span>LWC Extended</span></header>
-          <div class="chat-said">
-            <p><b>&lt;You&gt;</b> <code data-hint="Lock a chest for yourself.">/cprivate</code></p>
-            <p class="is-tip">Now right-click your chest.</p>
-          </div>
-          <p>Not sure who locked a chest? Use <code data-hint="See who locked a chest.">/cinfo</code>, then right-click it.</p>
-          <dl class="chat-help">
-            <div><dt><code data-copy="/cmodify ">/cmodify Felix</code></dt><dd>Give Felix access to your locked chest.</dd></div>
-            <div><dt><code data-copy="/cmodify -">/cmodify -Felix</code></dt><dd>Take back Felix’s access.</dd></div>
-            <div><dt><code>/cremove</code></dt><dd>Remove your lock and let others open the chest.</dd></div>
-          </dl>
-          <a class="chat-docs" href="https://github.com/pop4959/LWCX/wiki/Getting-Started">LWC Extended guide <span aria-hidden="true">↗</span></a>
-        </section>
-
-        <section class="chat" id="travel" aria-labelledby="travel-title">
-          <header class="chat-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-compass.svg" width="32" height="32" alt=""><h2 id="travel-title">Teleport and set a home</h2><span>EssentialsX</span></header>
-          <div class="chat-said">
-            <p><b>&lt;You&gt;</b> <code data-copy="/tpa " data-hint="Ask to teleport to a friend.">/tpa Felix</code></p>
-            <p><b>&lt;Felix&gt;</b> <code data-hint="Accept a teleport request.">/tpaccept</code></p>
-          </div>
-          <p>Replace Felix with your friend’s Minecraft username. You won’t move until they accept.</p>
-          <dl class="chat-help">
-            <div><dt><code data-copy="/tpahere ">/tpahere Felix</code></dt><dd>Ask Felix to come to you instead.</dd></div>
-            <div><dt><code>/tpacancel</code></dt><dd>Cancel a request you sent.</dd></div>
-            <div><dt><code>/sethome</code> <code>/home</code></dt><dd>Save your current spot with <code>/sethome</code>, then return with <code>/home</code>.</dd></div>
-            <div><dt><code>/back</code></dt><dd>Return to where you were before your last teleport.</dd></div>
-          </dl>
-        </section>
-
-        <section class="chat" id="calls" aria-labelledby="call-title">
-          <header class="chat-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-phone.svg" width="32" height="32" alt=""><h2 id="call-title">Call another player</h2><span>Simple Phone Call</span></header>
-          <div class="chat-said">
-            <p><b>&lt;You&gt;</b> <code data-copy="/call " data-hint="Call a friend.">/call Felix</code></p>
-            <p><b>&lt;Felix&gt;</b> <code data-hint="Pick up an incoming call.">/answer</code></p>
-          </div>
-          <p>You both need to be online with Simple Voice Chat connected. Once your friend picks up, you can talk even if they’re all the way across the map.</p>
-          <dl class="chat-help">
-            <div><dt><code data-copy="/simplephonecall:call ">/simplephonecall:call Felix</code></dt><dd>Use the full command if <code>/call</code> sends a teleport request.</dd></div>
-            <div><dt><code>/decline</code></dt><dd>Turn down an incoming call.</dd></div>
-            <div><dt><code>/hangup</code></dt><dd>Leave the call.</dd></div>
-          </dl>
-          <a class="chat-docs" href="https://modrinth.com/plugin/simple-phone-call">Simple Phone Call guide <span aria-hidden="true">↗</span></a>
-        </section>
-
-        <section class="chat" id="voice" aria-labelledby="proximity-title">
-          <header class="chat-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-mic.svg" width="32" height="32" alt=""><h2 id="proximity-title">Talk nearby or in a group</h2><span>Simple Voice Chat</span></header>
-          <div class="chat-said"><p>Press <kbd>V</kbd> to open the voice chat menu.</p></div>
-          <p>Pick your mic and speakers there. If you want push-to-talk, turn it on in the same menu and pick a talk key in Minecraft’s Controls.</p>
-          <dl class="chat-help">
-            <div><dt>48 blocks</dt><dd>Normal proximity voice range.</dd></div>
-            <div><dt>24 blocks</dt><dd>Whisper range. Bind a whisper key in Controls.</dd></div>
-            <div><dt><kbd>V</kbd>, then Groups</dt><dd>Create or join a voice group to talk over longer distances.</dd></div>
-          </dl>
-          <a class="chat-docs" href="https://modrepo.de/minecraft/voicechat/wiki/key_bindings">Voice chat key bindings <span aria-hidden="true">↗</span></a>
-        </section>
-      </div>
-
-      <section id="extras" aria-labelledby="extras-title">
-        <h2 class="chat-more" id="extras-title">Chat, records, and small perks</h2>
-        <div class="chat-grid">
-          <section class="chat" aria-labelledby="chat-title">
-            <header class="chat-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-chat.svg" width="32" height="32" alt=""><h3 id="chat-title">Chat and send mail</h3><span>EssentialsX and Discord</span></header>
-            <p>Regular Minecraft chat also shows up in <strong>#minecraft</strong> on Discord.</p>
-            <dl class="chat-help">
-              <div><dt><code data-copy="/msg ">/msg Felix Meet at spawn</code></dt><dd>Message Felix while they’re online.</dd></div>
-              <div><dt><code data-copy="/r ">/r On my way</code></dt><dd>Reply to the last message.</dd></div>
-              <div><dt><code data-copy="/mail send ">/mail send Felix I left supplies</code></dt><dd>Send a message they can read later with <code>/mail read</code>.</dd></div>
-            </dl>
-          </section>
-
-          <section class="chat" aria-labelledby="disc-title">
-            <header class="chat-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-disc.svg" width="32" height="32" alt=""><h3 id="disc-title">Play a custom record</h3><span>CustomDiscs</span></header>
-            <p>Put a custom disc in a jukebox. Nearby players with Simple Voice Chat connected can hear it.</p>
-            <dl class="chat-help">
-              <div><dt><code>/cd help</code></dt><dd>See the available disc commands.</dd></div>
-              <div><dt><code data-copy="/cd createsc ">/cd createsc "&lt;track URL&gt;" "Campfire Mix"</code></dt><dd>Hold a music disc and use a SoundCloud track link to make your own record.</dd></div>
-            </dl>
-          </section>
-
-          <section class="chat" aria-labelledby="survival-title">
-            <header class="chat-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-sprout.svg" width="32" height="32" alt=""><h3 id="survival-title">Farm and decorate</h3><span>vane</span></header>
-            <ul class="chat-tips">
-              <li>Right-click a fully grown crop with an empty hand to harvest and replant it.</li>
-              <li>Double doors open together.</li>
-              <li>Right-click an item frame with shears to hide the frame and leave the item visible.</li>
-            </ul>
-            <a class="chat-docs" href="https://oddlama.github.io/vane/">vane feature guide <span aria-hidden="true">↗</span></a>
-          </section>
-
-          <section class="chat" aria-labelledby="perks-title">
-            <header class="chat-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-star.svg" width="32" height="32" alt=""><h3 id="perks-title">Sit and use emotes</h3><span>Booster perks · GSit and Emotecraft</span></header>
-            <dl class="chat-help">
-              <div><dt><code>/sit</code></dt><dd>Sit down in-game.</dd></div>
-              <div><dt><kbd>B</kbd></dt><dd>Open the emote wheel if you have the Emotecraft client mod.</dd></div>
-            </dl>
-            <a class="chat-docs" href="https://docs.zigythebird.com/emotecraft/gettingstarted/using/">Emotecraft controls <span aria-hidden="true">↗</span></a>
-          </section>
-        </div>
+    <div class="shell topics">
+      <section class="topic" id="chests" aria-labelledby="chests-title" style="--view: 8% 88% / 300%">
+        <header class="topic-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-chest.svg" width="32" height="32" alt=""><h2 id="chests-title">Lock your chests</h2><span>LWC Extended</span></header>
+        <p class="topic-intro">Type the command, then right-click the chest.</p>
+        <ul class="commands">
+          <li data-result="Now right-click your chest."><code>/cprivate</code><p>Lock a chest so only you can open it.</p></li>
+          <li data-result="Now right-click your chest."><code>/cmodify Felix</code><p>Let Felix open it too.</p></li>
+          <li data-result="Now right-click your chest."><code>/cmodify -Felix</code><p>Take back Felix’s access.</p></li>
+          <li data-result="Now right-click your chest."><code>/cremove</code><p>Remove your lock so anyone can open it.</p></li>
+          <li data-result="Now right-click the chest."><code>/cinfo</code><p>See who locked a chest.</p></li>
+        </ul>
+        <p class="topic-more"><a href="https://github.com/pop4959/LWCX/wiki/Getting-Started">LWC Extended guide <span aria-hidden="true">↗</span></a></p>
       </section>
-
+      <section class="topic" id="travel" aria-labelledby="travel-title" style="--view: 96% 96% / 290%">
+        <header class="topic-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-compass.svg" width="32" height="32" alt=""><h2 id="travel-title">Teleport and set a home</h2><span>EssentialsX</span></header>
+        <p class="topic-intro">Nobody moves until the other player accepts.</p>
+        <ul class="commands">
+          <li data-result="Felix has to accept."><code>/tpa Felix</code><p>Ask to teleport to Felix.</p></li>
+          <li data-result="Felix has to accept."><code>/tpahere Felix</code><p>Ask Felix to come to you.</p></li>
+          <li data-result="Here we go!" data-who="Felix"><code>/tpaccept</code><p>Accept a request somebody sent you.</p></li>
+          <li data-result="Never mind, staying here."><code>/tpacancel</code><p>Cancel a request you sent.</p></li>
+          <li data-result="This is home now."><code>/sethome</code><p>Save the spot where you stand.</p></li>
+          <li data-result="Home sweet home."><code>/home</code><p>Go back to that spot.</p></li>
+          <li data-result="Back where you were."><code>/back</code><p>Return to where you were before your last teleport.</p></li>
+        </ul>
+      </section>
+      <section class="topic" id="calls" aria-labelledby="calls-title" style="--view: 50% 92% / 330%">
+        <header class="topic-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-phone.svg" width="32" height="32" alt=""><h2 id="calls-title">Call a friend</h2><span>Simple Phone Call</span></header>
+        <p class="topic-intro">Talk from anywhere on the map. Both of you need Simple Voice Chat connected.</p>
+        <ul class="commands">
+          <li data-result="Ringing..."><code>/call Felix</code><p>Call Felix.</p></li>
+          <li data-result="You can talk now." data-who="Felix"><code>/answer</code><p>Pick up.</p></li>
+          <li data-result="Maybe later." data-who="Felix"><code>/decline</code><p>Turn the call down.</p></li>
+          <li data-result="Bye!"><code>/hangup</code><p>Leave the call.</p></li>
+          <li data-result="Ringing..."><code>/simplephonecall:call Felix</code><p>Use this one if /call sends a teleport request.</p></li>
+        </ul>
+        <p class="topic-more"><a href="https://modrinth.com/plugin/simple-phone-call">Simple Phone Call guide <span aria-hidden="true">↗</span></a></p>
+      </section>
+      <section class="topic" id="messages" aria-labelledby="messages-title" style="--view: 28% 94% / 300%">
+        <header class="topic-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-chat.svg" width="32" height="32" alt=""><h2 id="messages-title">Send messages</h2><span>EssentialsX</span></header>
+        <p class="topic-intro">Regular chat also shows up in <strong>#minecraft</strong> on Discord. These stay private.</p>
+        <ul class="commands">
+          <li data-result="You to Felix: Meet at spawn" data-copy="/msg Felix "><code>/msg Felix Meet at spawn</code><p>Message Felix while they’re online.</p></li>
+          <li data-result="You to Felix: On my way" data-copy="/r "><code>/r On my way</code><p>Reply to the last message.</p></li>
+          <li data-result="Felix can read it any time." data-copy="/mail send Felix "><code>/mail send Felix I left supplies</code><p>Leave a message for later.</p></li>
+          <li data-result="You’ve got mail."><code>/mail read</code><p>Read the messages left for you.</p></li>
+        </ul>
+      </section>
+      <h2 class="topic-group" id="extras">Voice and extras</h2>
+      <div class="topic-pair">
+      <section class="topic is-small" id="voice" aria-labelledby="voice-title">
+        <header class="topic-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-mic.svg" width="32" height="32" alt=""><h2 id="voice-title">Talk nearby</h2><span>Simple Voice Chat</span></header>
+        <p class="topic-intro">Press <kbd>V</kbd> to pick your mic and speakers, or to turn on push-to-talk.</p>
+        <dl class="facts">
+          <div><dt>48 blocks</dt><dd>How far your voice carries.</dd></div>
+          <div><dt>24 blocks</dt><dd>How far a whisper carries. Bind a whisper key in Controls.</dd></div>
+          <div><dt>Groups</dt><dd>Press <kbd>V</kbd>, then Groups, to talk over any distance.</dd></div>
+        </dl>
+        <p class="topic-more"><a href="https://modrepo.de/minecraft/voicechat/wiki/key_bindings">Voice chat key bindings <span aria-hidden="true">↗</span></a></p>
+      </section>
+      <section class="topic is-small" id="farm" aria-labelledby="farm-title">
+        <header class="topic-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-sprout.svg" width="32" height="32" alt=""><h2 id="farm-title">Farm and decorate</h2><span>vane</span></header>
+        <p class="topic-intro">No commands, just right-click.</p>
+        <dl class="facts">
+          <div><dt>Crops</dt><dd>Use an empty hand on a grown crop to harvest and replant it.</dd></div>
+          <div><dt>Doors</dt><dd>Double doors open together.</dd></div>
+          <div><dt>Item frames</dt><dd>Use shears to hide the frame and keep the item.</dd></div>
+        </dl>
+        <p class="topic-more"><a href="https://oddlama.github.io/vane/">vane feature guide <span aria-hidden="true">↗</span></a></p>
+      </section>
+      <section class="topic is-small" id="records" aria-labelledby="records-title" style="--view: 70% 84% / 230%">
+        <header class="topic-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-disc.svg" width="32" height="32" alt=""><h2 id="records-title">Play your own music</h2><span>CustomDiscs</span></header>
+        <p class="topic-intro">Put the disc in a jukebox. Nearby players with voice chat connected hear it.</p>
+        <ul class="commands">
+          <li data-result="Your disc is ready." data-copy="/cd createsc "><code>/cd createsc "&lt;track URL&gt;" "Campfire Mix"</code><p>Hold a music disc and use a SoundCloud track link.</p></li>
+          <li data-result="All the disc commands, in chat."><code>/cd help</code><p>See every disc command.</p></li>
+        </ul>
+      </section>
+      <section class="topic is-small" id="emotes" aria-labelledby="emotes-title" style="--view: 40% 84% / 230%">
+        <header class="topic-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-star.svg" width="32" height="32" alt=""><h2 id="emotes-title">Sit and emote</h2><span>GSit and Emotecraft</span></header>
+        <p class="topic-intro">Perks for boosters.</p>
+        <ul class="commands">
+          <li data-result="Ahh, much better."><code>/sit</code><p>Sit down where you stand.</p></li>
+        </ul>
+        <dl class="facts">
+          <div><dt><kbd>B</kbd></dt><dd>Open the emote wheel, if you have the Emotecraft mod.</dd></div>
+        </dl>
+        <p class="topic-more"><a href="https://docs.zigythebird.com/emotecraft/gettingstarted/using/">Emotecraft controls <span aria-hidden="true">↗</span></a></p>
+      </section>
+      </div>
     </div>
   </main>
 

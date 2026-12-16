@@ -1,14 +1,14 @@
-/* The player guide, as if it were read in the game: the village behind, every topic a chat window,
-   and the chat bar at the bottom. Loaded after theme.css. */
+/* The player guide: each topic is a small game screen where its commands get typed,
+   beside the list to copy them from. Loaded after theme.css. */
 @font-face { font-family: "Monocraft"; src: url("https://cdn.fibo.lol/xqcupdates/media/mine/monocraft.ttf") format("truetype"); font-display: swap; }
 
-.guide { padding-bottom: 44px; background: #0b1030; }
+.guide { background: #0b1030; }
 .guide::before { position: fixed; z-index: -2; inset: 0; background: url("https://cdn.fibo.lol/xqcupdates/media/mine/village.webp") 50% 100% / cover no-repeat; content: ""; }
 /* Once you read on, the village dims like it does behind a menu. */
-.guide::after { position: fixed; z-index: -1; inset: 0; background: #070a18; content: ""; opacity: .68; pointer-events: none; }
+.guide::after { position: fixed; z-index: -1; inset: 0; background: #070a18; content: ""; opacity: .74; pointer-events: none; }
 @supports (animation-timeline: scroll()) {
   .guide::after { animation: guide-dim linear both; animation-timeline: scroll(); animation-range: 0 60vh; }
-  @keyframes guide-dim { from { opacity: .06; } to { opacity: .68; } }
+  @keyframes guide-dim { from { opacity: .06; } to { opacity: .74; } }
 }
 
 /* ---------- Opening ---------- */
@@ -24,73 +24,78 @@
 .guide main > .shell .guide-jumps a.mc-btn { min-width: 128px; }
 .guide-hero > .guide-address { margin: 18px 0 0; }
 
-/* ---------- Chat windows ---------- */
-.has-world.guide main > .shell.guide-chats { padding: 0 0 clamp(3rem, 7vw, 5rem); }
-.chat-hint { margin: 0 0 16px; color: #ffe04a; font: 400 16px/1.4 var(--pixel); text-shadow: 2px 2px #3f3800; }
-.chat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 22px; }
-.chat { padding: 0 0 16px; background: #000000a8; color: #fff; font: 400 16px/1.45 var(--pixel), "Monocraft", monospace; text-shadow: 2px 2px #0009; scroll-margin-top: 20px; }
-.chat > :not(.chat-title) { margin-inline: 14px; }
-.chat-title { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 12px 14px; background: #0009; }
-.chat-title img { flex: none; image-rendering: pixelated; }
-.chat-title :is(h2, h3) { flex: 1; margin: 0; color: #fff; font: inherit; letter-spacing: 0; line-height: 1.25; }
-.chat-title span { max-width: 45%; color: #aaa; text-align: right; line-height: 1.25; }
-.chat-more { margin: 56px 0 18px; color: #fff; font: 400 clamp(24px, 3vw, 32px)/1.2 var(--pixel); letter-spacing: 0; text-shadow: 3px 3px #000a; }
-.chat p { margin-block: 0 12px; }
-.chat-said p { margin: 0; }
-.chat-said b { font-weight: 400; }
-.chat-said { margin-bottom: 12px; }
-.chat-said .is-tip { color: #ffff55; text-shadow: 2px 2px #3f3f15; }
-.chat > p { color: #d6d6d6; }
-.chat-help { margin-block: 0 12px; }
-.chat-help > div { padding: 7px 0; border-top: 2px solid #ffffff1f; }
-.chat-help dt { color: #ffaa00; text-shadow: 2px 2px #3f2a00; }
-.chat-help dd { margin: 0; color: #d6d6d6; }
-.chat :is(code, kbd), .has-world .chat :is(p, dd) > :is(code, kbd) { padding: 0; border: 0; background: none; color: #55ffff; font: inherit; text-shadow: 2px 2px #153f3f; overflow-wrap: anywhere; }
-.chat-help dt code { color: #ffaa00; text-shadow: inherit; }
-.has-world .chat :is(p, dt, dd) > kbd { padding: 1px 8px 3px; background: #d9d9d9; box-shadow: inset 2px 2px #fff, inset -2px -4px #8b8b8b; color: #222; text-shadow: none; }
-.chat-tips { margin: 0 0 12px; padding: 0; color: #d6d6d6; list-style: none; }
-.chat-tips li { padding: 7px 0; border-top: 2px solid #ffffff1f; }
-.chat-tips li:first-child { border-top: 0; padding-top: 0; }
-.has-world main > .shell .chat-docs { display: inline-block; text-shadow: 2px 2px #3f3800; text-underline-offset: 4px; }
+/* ---------- Topics ---------- */
+.has-world.guide main > .shell.topics { padding: 0 0 clamp(3rem, 7vw, 5rem); }
 
-/* Commands become buttons once chat.js runs. */
-.chat-command { display: inline; margin: 0 -4px; padding: 2px 4px 3px; border: 0; background: none; color: inherit; font: inherit; text-align: start; text-shadow: inherit; cursor: pointer; }
-.chat-command::after { display: inline-block; width: 14px; height: 14px; margin-left: 8px; background: #fff; opacity: .4; vertical-align: -1px; content: ""; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath fill-rule='evenodd' d='M1 1h9v2H3v7H1zM4 4h9v9H4zm2 2v5h5V6z'/%3E%3C/svg%3E") center / contain no-repeat; }
-.chat-command:is(:hover, :focus-visible, .is-found) { background: #ffffff2e; }
-.chat-command:is(:hover, :focus-visible)::after { opacity: 1; }
-.chat-command:focus-visible { outline: 2px solid #fff; }
-.chat-command:active { transform: none; }
-.chat-command.is-copied::after { background: #55ff55; opacity: 1; mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath d='M11 3h2v2h-2zM9 5h2v2H9zM7 7h2v2H7zM5 9h2v2H5zM3 7h2v2H3zM1 5h2v2H1z'/%3E%3C/svg%3E"); }
+.topic { display: grid; grid-template: auto auto auto 1fr / minmax(0, 1fr) minmax(0, 1.12fr); align-items: start; gap: 0 28px; margin-bottom: 26px; padding: 24px; border: 3px solid #000; background: #15171ef5; box-shadow: inset 0 3px #ffffff14, 0 8px 0 #0005; scroll-margin-top: 16px; }
+.topic-title { display: grid; grid-template-columns: 32px 1fr; align-items: center; gap: 2px 14px; grid-area: 1 / 1; }
+.topic-title img { grid-row: span 2; image-rendering: pixelated; }
+.topic-title h2 { margin: 0; color: #fff; font: 400 24px/1.15 var(--pixel); letter-spacing: 0; text-shadow: 3px 3px #0009; }
+.topic-title span { color: #969cab; font-size: .88rem; line-height: 1.3; }
+.topic-intro { grid-area: 2 / 1; margin: 14px 0 0; color: #e8eaf0; font-size: 1.02rem; line-height: 1.5; }
+.topic .screen { grid-area: 3 / 1; margin-top: 16px; }
+.topic-more { grid-area: 4 / 1; margin: 14px 0 0; font-size: .95rem; }
+.topic > .commands { grid-area: 1 / 2 / span 4; }
+.topic-group { margin: 54px 0 20px; color: #fff; font: 400 32px/1.15 var(--pixel); letter-spacing: 0; text-shadow: 4px 4px #000a; scroll-margin-top: 16px; }
+.topic-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
+.topic.is-small { display: flex; flex-direction: column; align-items: stretch; margin: 0; }
+.topic.is-small > .commands { margin-top: 12px; }
+.topic.is-small .topic-more { margin-top: auto; padding-top: 14px; }
+.has-world .topic kbd { display: inline-block; padding: 1px 9px 4px; border-radius: 0; background: #d9d9d9; box-shadow: inset 2px 2px #fff, inset -2px -4px #8b8b8b; color: #222; font: 400 16px/1.2 var(--pixel); }
 
-/* ---------- The chat bar ---------- */
-.chat-bar { position: fixed; z-index: 4; inset: auto 4px 4px; color: #fff; font: 400 16px/1.2 var(--pixel), "Monocraft", monospace; text-shadow: 2px 2px #3f3f3f; }
-.chat-bar input { display: block; width: 100%; height: 36px; padding: 2px 10px 4px; border: 0; border-radius: 0; background: #000000dc; color: #fff; font: inherit; text-shadow: inherit; caret-color: #fff; }
-.chat-bar input::placeholder { color: #c4c4c4; opacity: 1; }
-.chat-bar input:focus { outline: 2px solid #fff; outline-offset: 0; }
-.chat-list { position: absolute; bottom: 40px; left: 0; width: min(620px, 100%); max-height: min(306px, 50vh); margin: 0; padding: 0; overflow-y: auto; background: #000000ee; color-scheme: dark; list-style: none; }
-.chat-list[hidden] { display: none; }
-.chat-list li { display: flex; flex-wrap: wrap; gap: 0 14px; padding: 6px 10px 8px; color: #aaa; cursor: pointer; }
-.chat-list li b { color: #fff; font-weight: 400; }
-.chat-list li[aria-selected="true"] { background: #ffffff1c; }
-.chat-list li[aria-selected="true"] b { color: #ffff55; }
-.chat-news { position: absolute; bottom: 48px; left: 0; max-width: 100%; padding: 6px 10px 8px; background: #000000c4; color: #ffff55; text-shadow: 2px 2px #3f3f15; opacity: 0; pointer-events: none; transition: opacity .5s; }
-.chat-news.is-new { opacity: 1; transition: none; }
-.guide .discord-fallback { z-index: 5; bottom: 52px; }
+/* One command: what to type, what it does, and a button to copy it */
+.commands { margin: 0; padding: 0; list-style: none; }
+.commands li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3px 14px; padding: 11px 12px 12px 16px; border-bottom: 2px solid #ffffff12; }
+.commands li:last-child { border-bottom: 0; }
+.commands li.is-on { background: #ffffff12; box-shadow: inset 4px 0 #ffd75e; }
+.has-world .commands code { padding: 0; background: none; color: #ffd75e; font: 400 16px/1.3 var(--pixel), "Monocraft", monospace; text-shadow: 2px 2px #3f3512; overflow-wrap: anywhere; }
+.commands p { grid-column: 1; margin: 0; color: #c9cdd8; font-size: .97rem; line-height: 1.4; }
+.command-play { padding: 0; border: 0; background: none; text-align: start; cursor: pointer; }
+.command-play::after { position: absolute; inset: 0; content: ""; }
+.command-play:active { transform: none; }
+.command-play:focus-visible { outline: 0; }
+.commands li:has(.command-play:focus-visible) { outline: 2px solid #fff; }
+.command-copy { position: relative; grid-area: 1 / 2 / span 2; min-width: 92px; min-height: 40px; padding: 2px 10px 4px; border: 6px solid; border-image: url("https://cdn.fibo.lol/xqcupdates/media/mine/vanilla/button.png") 3 fill / 6px; background: none; color: #fff; font: 400 16px/1 var(--pixel); text-shadow: 2px 2px #3f3f3f; image-rendering: pixelated; cursor: pointer; }
+.command-copy:is(:hover, :focus-visible) { border-image-source: url("https://cdn.fibo.lol/xqcupdates/media/mine/vanilla/button_highlighted.png"); }
+.command-copy.is-copied { color: #7dff6a; }
+@media (hover: hover) { .commands li:hover { background: #ffffff12; } }
+
+.facts { margin: 14px 0 0; }
+.facts div { padding: 10px 0 11px; border-top: 2px solid #ffffff12; }
+.facts dt { color: #fff; font: 400 16px/1.3 var(--pixel); }
+.facts dd { margin: 3px 0 0; color: #c9cdd8; font-size: .97rem; line-height: 1.4; }
+
+/* ---------- The little game screen ---------- */
+.screen { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border: 3px solid #000; background: url("https://cdn.fibo.lol/xqcupdates/media/mine/village.webp") var(--view, 50% 92% / 300%) no-repeat; color: #fff; font: 400 16px/1.25 var(--pixel), "Monocraft", monospace; text-shadow: 2px 2px #3f3f3f; }
+.is-small .screen { aspect-ratio: 16 / 8; }
+.screen-who { position: absolute; top: 8px; left: 8px; padding: 3px 8px 5px; background: #000000a0; }
+.screen-who b { color: #ffd75e; font-weight: 400; }
+.screen-pause { position: absolute; top: 4px; right: 4px; display: grid; width: 36px; height: 36px; place-items: center; border: 0; background: #000000a0; cursor: pointer; }
+.screen-pause::before { width: 12px; height: 14px; background: linear-gradient(90deg, #fff 4px, #0000 4px 8px, #fff 8px); content: ""; }
+.screen-pause[aria-label^="Play"]::before { background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.screen-pause:focus-visible { outline: 2px solid #fff; }
+.screen-says { position: absolute; bottom: 48px; left: 4px; max-width: calc(100% - 8px); padding: 4px 8px 6px; background: #000000a8; color: #fff; }
+.screen-bar { position: absolute; inset: auto 4px 4px; min-height: 32px; padding: 5px 8px 7px; background: #000000b8; overflow-wrap: anywhere; }
+.screen-bar i { display: inline-block; width: 10px; height: 2px; margin-left: 2px; background: #fff; animation: screen-caret .8s steps(1) infinite; }
+.screen-list { position: absolute; bottom: 38px; left: 4px; margin: 0; padding: 0; background: #000000d8; list-style: none; }
+.screen-list li { padding: 2px 8px 4px; color: #a8a8a8; white-space: nowrap; }
+.screen-list li:first-child { color: #ffff55; }
+.screen [hidden] { display: none; }
+@keyframes screen-caret { 50% { opacity: 0; } }
+
 .has-world.guide footer.bedrock { margin-top: 0; padding: 34px 0 44px; }
 
-@media (max-width: 960px) { .chat-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 960px) {
+  .topic { display: flex; flex-direction: column; align-items: stretch; }
+  .topic > .commands { margin-top: 12px; }
+  .topic-pair { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 740px) {
   .has-world.guide main > .shell.guide-hero { min-height: 88svh; padding-top: 150px; }
   .guide::before { background-position: 46% 100%; }
   .guide main > .shell .guide-jumps a.mc-btn { min-width: 0; }
-  .chat-title { flex-wrap: wrap; gap: 4px 12px; }
-  .chat-title span { flex: 100%; max-width: none; text-align: left; }
+  .topic { padding: 18px 14px; }
+  .commands li { padding-inline: 10px 4px; }
+  .command-copy { min-height: 44px; min-width: 84px; }
 }
-@media (pointer: coarse) {
-  .chat-help > div { padding-block: 10px; }
-  .chat-command { display: inline-flex; align-items: center; min-height: 44px; margin-block: -8px; }
-  .chat-bar input, .chat-list li { min-height: 44px; }
-  .chat-list { bottom: 48px; }
-  .chat-docs { padding-block: 10px; }
-}
-@media (prefers-reduced-motion: reduce) { .guide::after { animation: none; } .chat-news { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .guide::after, .screen-bar i { animation: none; } }

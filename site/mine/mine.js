@@ -63,7 +63,24 @@
     seed: (Math.random() * 1e9) | 0, tier: 0, items: {}, xp: 0, done: [],
     mining: true, holes: {},
   };
-  try { Object.assign(state, JSON.parse(localStorage.getItem(SAVE)) || {}); } catch { /* start fresh */ }
+  // A save can be damaged or edited, so keep only what the game itself could have written.
+  const whole = (value, max) => (Number.isInteger(value) && value > 0 ? Math.min(value, max) : 0);
+  function readSave() {
+    const saved = JSON.parse(localStorage.getItem(SAVE));
+    if (!saved) return;
+    state.seed = whole(saved.seed, 1e9) || state.seed;
+    state.tier = whole(saved.tier, TIERS.length - 1);
+    state.xp = whole(saved.xp, 1e6);
+    state.mining = saved.mining !== false;
+    for (const id of Object.keys(ITEMS)) state.items[id] = whole(saved.items?.[id], 1e6);
+    if (Array.isArray(saved.done)) state.done = Object.keys(ADVANCEMENTS).filter((id) => saved.done.includes(id));
+    const { size, cells } = saved.holes?.[page] ?? {};
+    if (Array.isArray(cells)) {
+      const good = cells.filter((cell) => Array.isArray(cell) && /^\d{1,5},\d{1,5}$/.test(cell[0]) && whole(cell[1], MAX_DEPTH) === cell[1]);
+      state.holes[page] = { size, cells: good };
+    }
+  }
+  try { readSave(); } catch { /* start fresh */ }
   let saveTimer;
   function save() {
     clearTimeout(saveTimer);
