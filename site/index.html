@@ -12,7 +12,7 @@
   <meta property="og:title" content="Join the xQcUpdates Christmas Minecraft server">
   <meta property="og:description" content="Pick a launcher pack or set up voice chat yourself, then link your Discord account.">
   <!-- Discord only shows the picture when this is a full https:// address. -->
-  <meta property="og:image" content="https://cdn.fibo.lol/xqcupdates/media/assets/share-card.jpg">
+  <meta property="og:image" content="https://cdn.fibo.lol/xqcupdates/media/assets/share-card-2.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -37,14 +37,10 @@
   <a class="skip-link" href="#packs">Skip to setup</a>
   <header class="site-header" id="top">
     <div class="shell header-inner">
-      <a class="brand" href="#top" aria-label="xQcUpdates Minecraft home">
-        <span class="brand-mark" aria-hidden="true"><i></i></span>
-        <span class="brand-name">XQC <strong>UPDATES</strong><small>Minecraft server</small></span>
-      </a>
       <nav aria-label="Guide navigation">
-        <a href="#packs" aria-current="page">Setup</a>
-        <a class="nav-players" href="players.html"><b aria-hidden="true">/</b> Player commands</a>
-        <a class="minecraft-button discord-action" href="https://discord.com/channels/743547746316976259/1455193448695992445">Open #minecraft <span aria-hidden="true">&#127757;&nbsp;↗</span></a>
+        <a class="mc-btn" href="#setup">Setup</a>
+        <a class="mc-btn is-players" href="players.html"><b aria-hidden="true">/</b> <span><span class="is-long">Player </span>commands</span></a>
+        <a class="mc-btn is-discord discord-action" href="https://discord.com/channels/743547746316976259/1455193448695992445"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-discord.svg" width="20" height="20" alt=""> <span><span class="is-long">Open </span>#minecraft</span> <img class="is-pixel" src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-globe.svg" width="24" height="24" alt=""></a>
       </nav>
     </div>
   </header>
@@ -57,11 +53,7 @@
         <p class="hero-tag" aria-hidden="true" hidden></p>
         <div class="hero-chat" aria-hidden="true"></div>
         <div class="hero-menu">
-          <div class="hero-buttons">
-            <a class="mc-btn" href="#packs">Join the server</a>
-            <a class="mc-btn" href="#setup">Manual setup</a>
-            <a class="mc-btn is-players" href="players.html"><b aria-hidden="true">/</b> Player commands</a>
-          </div>
+          <a class="mc-btn" href="#packs">Join the server</a>
           <p class="hero-note">Java Edition 1.21.11</p>
         </div>
       </div>
@@ -188,7 +180,6 @@
     <section class="shell community" aria-labelledby="community-title">
       <div class="big-heading">
         <h2 id="community-title"><span>See you</span> <em>at spawn</em></h2>
-        <a class="mc-btn" href="https://discord.gg/xqcupdates">Join the Discord <span aria-hidden="true">↗</span></a>
       </div>
       <div class="painting hero-motion" aria-hidden="true">
         <video class="hero-motion-video" data-poster="https://cdn.fibo.lol/xqcupdates/media/assets/holiday-hero-poster.webp" width="1280" height="640" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1"></video>
@@ -202,14 +193,14 @@
       <p class="bedrock-title" aria-hidden="true">You made it to bedrock</p>
       <span>xQcUpdates Minecraft</span>
       <div class="footer-links">
-        <a href="https://discord.gg/xqcupdates">Join the Discord <span aria-hidden="true">↗</span></a>
-        <a href="players.html">Player guide</a>
+        <a href="players.html">Player commands</a>
         <a href="#top">Back to the surface <span aria-hidden="true">↑</span></a>
+        <a class="mc-btn is-discord" href="https://discord.gg/xqcupdates"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-discord.svg" width="20" height="20" alt=""> Join the Discord <img class="is-pixel" src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-globe.svg" width="24" height="24" alt=""></a>
       </div>
     </div>
   </footer>
   <aside class="discord-fallback" aria-label="Discord link options" hidden>
-    <a class="minecraft-button" href="https://discord.com/channels/743547746316976259/1455193448695992445">Open Discord in browser <span aria-hidden="true">&#127757;&nbsp;&#8599;</span></a>
+    <a class="mc-btn is-discord" href="https://discord.com/channels/743547746316976259/1455193448695992445"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-discord.svg" width="20" height="20" alt=""> Open Discord in browser <img class="is-pixel" src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-globe.svg" width="24" height="24" alt=""></a>
     <button type="button" aria-label="Dismiss Discord link options">×</button>
   </aside>
 </body>

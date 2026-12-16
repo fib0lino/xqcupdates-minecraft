@@ -236,7 +236,7 @@ const SETS = {
         if (u < .9) { move.refuse(y, t); } else { move.nap(y, t); s.every("z", .9, () => s.float("zed", y.x + .5, 3.2)); }
         if (u < .7) move.ear(f, t); else move.sad(f);
       },
-      "/hangup"(p, u, t, s) {
+      "/hangup"(p, u, t) {
         CALL(p);
         const { frangona: f, SleepyyTeddy: y } = p;
         if (u < 0) { move.type(f, t); move.talk(y, t); return; }
@@ -440,7 +440,7 @@ async function open() {
   const { sky, stars, moon, clouds } = skyOf(moonImg, cloudImg), sparks = new Sparks(240), haloMap = haloTexture();
   scene.add(sky, stars, moon, clouds, sparks.points, ...halosOf(terrain, haloMap));
 
-  const icons = Object.fromEntries(Object.entries(ICONS).map(([name, [rows, ink]]) => [name, { map: pixels(rows, ink), shape: rows[0].length / rows.length }]));
+  const icons = Object.fromEntries(Object.entries(ICONS).map(([name, [rows, ink]]) => [name, { map: pixels(rows, ink), ratio: rows[0].length / rows.length }]));
   for (const { map } of Object.values(icons)) map.magFilter = THREE.NearestFilter;
   const shade = drawing(64, 64, (c) => { const g = c.createRadialGradient(32, 32, 4, 32, 32, 31); g.addColorStop(0, "rgb(8 12 40 / .62)"); g.addColorStop(.55, "rgb(8 12 40 / .34)"); g.addColorStop(1, "rgb(8 12 40 / 0)"); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
   const shadeGeo = new THREE.PlaneGeometry(2.5, 2.1).rotateX(-PI / 2), kit = { bufferOf, blockMaterial, pixelTexture };
@@ -479,7 +479,7 @@ async function open() {
       const s = set.pool.find((one) => !one.visible);
       if (!s) return;
       s.visible = true; s.material.map = icons[name].map; s.material.opacity = 1; s.material.rotation = roll;
-      s.position.set(set.X + x, set.base + y, set.Z + z + .6); s.scale.set(size * icons[name].shape, size, 1);
+      s.position.set(set.X + x, set.base + y, set.Z + z + .6); s.scale.set(size * icons[name].ratio, size, 1);
     },
     over(who, name) { tools.icon(name, goals[who].x, TALL + 1.1 + unit * 10 + sin(clock.time * 4) * .07, goals[who].z, .95); }, // above someone's name
     label(text, x, y) { const s = (set.labels[text] ||= add(nameTag(text))); s.visible = true; s.position.set(set.X + x, set.base + y, set.Z + .6); },
@@ -534,7 +534,7 @@ async function open() {
       w.shadow.position.set(set.X + q.x, w.floor + .03, set.Z + q.z);
       w.shadow.material.opacity = clamp(1 - max(0, q.y) * .5, .2, 1) * q.show;
       const high = unit * 19;
-      w.tag.scale.set(high * w.tag.userData.shape, high, 1);
+      w.tag.scale.set(high * w.tag.userData.ratio, high, 1);
       w.tag.position.set(set.X + q.x, w.floor + q.y + TALL + .5, set.Z + q.z + .2);
     }
     // Names step over each other instead of piling up
@@ -552,7 +552,7 @@ async function open() {
       w.lift = w.lift === undefined || still ? up : w.lift + (up - w.lift) * follow(9);
       tag.position.y += w.lift * unit;
     }
-    for (const label of Object.values(set.labels)) label.scale.set(unit * 22 * label.userData.shape, unit * 22, 1);
+    for (const label of Object.values(set.labels)) label.scale.set(unit * 22 * label.userData.ratio, unit * 22, 1);
     set.floats = set.floats.filter((f) => (f.age += dt) < 2);
     for (const f of set.floats) {
       const k = f.age / 2;
@@ -576,7 +576,7 @@ async function open() {
     renderer.render(scene, camera);
   }
 
-  function size(box) {
+  function fit(box) {
     const w = box.clientWidth, h = box.clientHeight, ratio = min(devicePixelRatio || 1, 1.75);
     if (!w || !h) return;
     wide = w; tall = h;
@@ -613,7 +613,7 @@ async function open() {
     const dt = min(.05, (time - clock.last) / 1000 || 0);
     clock.last = time;
     clock.time += dt;
-    size(host);
+    fit(host);
     draw(dt, now());
     run();
   }
@@ -625,7 +625,7 @@ async function open() {
   const picture = (box, id, cmd, u) => { // one finished moment, without moving
     leave();
     still = true;
-    size(box); choose(id, cmd); draw(0, u); keep(box);
+    fit(box); choose(id, cmd); draw(0, u); keep(box);
     still = false;
   };
   return {
@@ -640,9 +640,9 @@ async function open() {
     },
     freeze() { frozen = true; },
     leave(box) { if (host === box) leave(); },
-    resize() { if (host && frozen) { size(host); draw(0, now()); } },
+    resize() { if (host && frozen) { fit(host); draw(0, now()); } },
     /** For tests: one exact moment. */
-    moment(box, id, cmd, u) { frozen = true; if (host !== box) { leave(); host = box; box.querySelector(".screen-still").after(canvas); } size(box); choose(id, cmd); still = true; draw(0, u); still = false; },
+    moment(box, id, cmd, u) { frozen = true; if (host !== box) { leave(); host = box; box.querySelector(".screen-still").after(canvas); } fit(box); choose(id, cmd); still = true; draw(0, u); still = false; },
   };
 }
 

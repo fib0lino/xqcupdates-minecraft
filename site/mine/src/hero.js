@@ -17,7 +17,7 @@ const smooth = (t) => t * t * (3 - 2 * t);
 
 /* ---------- The logo, in blocks ---------- */
 
-const WHITE = [37, 37, 38, 37, 37], TEAL = 39, BLACK = 40, RED = 31, WOOL = 32;
+const WHITE = [37, 37, 38, 37, 37], TEAL = 39, BLACK = 40, RED = 31, WOOL = 32, YELLOW = 30;
 const XQC = [
   ["1110000111", "1111001111", "0111111110", "0011111100", "0001111000", "0001111000", "0011111100", "0111111110", "1111001111", "1110000111"],
   ["0011111100", "0111111110", "1111001111", "1110000111", "1110000111", "1110000111", "1110000111", "1111001111", "0111111111", "0011111011"],
@@ -26,6 +26,8 @@ const XQC = [
 const SMALL = {
   U: ["1001", "1001", "1001", "1001", "1111"], P: ["1111", "1001", "1111", "1000", "1000"], D: ["1110", "1001", "1001", "1001", "1110"],
   A: ["1111", "1001", "1111", "1001", "1001"], T: ["111", "010", "010", "010", "010"], E: ["111", "100", "110", "100", "111"], S: ["1111", "1000", "1111", "0001", "1111"],
+  M: ["10001", "11011", "10101", "10001", "10001"], I: ["1", "1", "1", "1", "1"], N: ["1001", "1101", "1011", "1001", "1001"], C: ["1111", "1000", "1000", "1000", "1111"],
+  R: ["1110", "1001", "1110", "1010", "1001"], F: ["1111", "1000", "1110", "1000", "1000"], V: ["10001", "10001", "10001", "01010", "00100"], " ": ["0", "0", "0", "0", "0"],
 };
 const HAT = ["...RRRR...", "..RRRRRR..", ".RRRRRRRR.", "RRRRRRRRR.", "RR.WWWWWWWW", "WW.WWWWWWWW", "WW........."];
 
@@ -198,11 +200,14 @@ async function mount(section) {
   const spin = (a, b) => WHITE[(a * 7 + b * 13 + ((a * b) >> 1)) % WHITE.length];
   const big = new Voxels(true).word(XQC, 1, spin, 3);
   const small = new Voxels().word([..."UPDATES"].map((c) => SMALL[c]), 1, () => TEAL, 2);
+  const server = new Voxels().word([..."MINECRAFT SERVER"].map((c) => SMALL[c]), 1, () => YELLOW, 2);
   const hat = new Voxels();
   HAT.forEach((row, r) => [...row].forEach((c, x) => { if (c !== ".") for (let z = 0; z < (c === "W" ? 5 : 4); z += 1) hat.put(x, HAT.length - 1 - r, z, c === "W" ? WOOL : RED); }));
-  const logo = new THREE.Group(), models = [big, small, hat];
+  const logo = new THREE.Group(), models = [big, small, server, hat];
   for (const m of models) { m.mesh = new THREE.Mesh(m.geometry(), material); logo.add(m.mesh); }
   small.mesh.scale.setScalar(.52); small.mesh.position.set(big.width - small.width * .52 + .6, -2.3, 3.4);
+  const fit = big.width / server.width; // as wide as XQC
+  server.mesh.scale.setScalar(fit); server.mesh.position.set(.55, -4 - server.tall * fit, 3.4);
   hat.mesh.scale.setScalar(.62); hat.mesh.position.set(-2.5, 7.9, 1.6); hat.mesh.rotation.z = .24;
   scene.add(logo);
 
@@ -408,13 +413,13 @@ async function mount(section) {
     finish = { at: new THREE.Vector3(x, 5 + H / B / 2, SZ + away) };
     findSlots(left);
     crew.arrange(tall);
-    const share = tall ? Math.min(.8, .46 * H / W) : Math.min(.37, 800 / W), size = share * 2 * 30 * TAN * camera.aspect / (big.width + 2);
-    const fx = tall ? .5 : .25, fy = tall ? .205 : .37;
+    const share = tall ? Math.min(.72, .42 * H / W) : Math.min(.32, 700 / W), size = share * 2 * 30 * TAN * camera.aspect / (big.width + 2);
+    const fx = tall ? .5 : .25, fy = tall ? .19 : .37;
     logo.scale.setScalar(size);
     logo.position.set(x + (fx - at) * 2 * 30 * TAN * camera.aspect - big.width * size / 2, start.at.y + (1 - fy * 2) * 30 * TAN - big.tall * size / 2, start.at.z - 30 - 3 * size);
     const unit = H / (2 * 30 * TAN) * size;
     section.style.setProperty("--menu-x", `${fx * W}px`);
-    section.style.setProperty("--menu-y", `${fy * H + (big.tall / 2 + 4.4) * unit}px`);
+    section.style.setProperty("--menu-y", `${fy * H + (big.tall / 2 + 8.4) * unit}px`);
     place(0);
   }
   const look = new THREE.Vector3();
@@ -617,7 +622,7 @@ async function mount(section) {
   // Used once, to take the still pictures the demos and the fallback are made from.
   const still = (at, to, w, h, hide = []) => {
     const keep = [camera.position.clone(), camera.aspect];
-    for (const k of hide) for (const o of { logo: [logo], people: [crew.group], names: crew.people.map((w) => w.tag), wall: [...wall.map((ball) => ball.mesh), caps, sparks.points, aura] }[k]) o.visible = false;
+    for (const k of hide) for (const o of { logo: [logo], people: [crew.group], names: crew.people.map((one) => one.tag), wall: [...wall.map((hung) => hung.mesh), caps, sparks.points, aura] }[k]) o.visible = false;
     renderer.setPixelRatio(1); renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
     if (at) { camera.position.set(...at); camera.lookAt(...to); } else { place(0); camera.updateMatrixWorld(); }

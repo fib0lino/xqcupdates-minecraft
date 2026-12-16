@@ -17,11 +17,9 @@
   --tint: #edead8;
   --snow: #f5f5fa;
   --snow-soft: #e0e8de;
-  --night: #0a0c13;
 
   --sans: "Segoe UI", system-ui, sans-serif;
   --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --radius: .45rem;
   --ease-out: cubic-bezier(.23, 1, .32, 1);
 
   /* Text colors follow the surface: light on pine, ink on parchment. */
@@ -83,10 +81,10 @@ main > .shell a:not(.mc-btn):hover { color: var(--pine); text-decoration-thickne
 .skip-link:focus { top: .6rem; }
 
 /* Buttons answer the press. */
-.minecraft-button, button {
+button {
   transition: transform 160ms var(--ease-out), background-color 150ms ease;
 }
-:is(.minecraft-button, button):active { transform: scale(.97); }
+button:active { transform: scale(.97); }
 
 /* ---------- Header ---------- */
 
@@ -109,32 +107,11 @@ main > .shell a:not(.mc-btn):hover { color: var(--pine); text-decoration-thickne
 }
 .header-inner, .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .header-inner { min-height: 68px; padding-top: 4px; }
-.brand { display: flex; align-items: center; gap: .7rem; color: var(--text); text-decoration: none; }
-.brand-mark { display: grid; flex: none; width: 35px; height: 35px; place-items: center; }
-.brand-mark i { width: 31px; height: 32px; background: url("https://cdn.fibo.lol/xqcupdates/media/assets/christmas-grass-block.svg") center / contain no-repeat; }
-.brand-name { font: 900 .94rem/1 system-ui, sans-serif; letter-spacing: -.02em; white-space: nowrap; }
-.brand strong { color: var(--accent); }
-.brand small { display: block; margin-top: .36rem; color: var(--muted); font: 600 .69rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 
 nav { display: flex; align-items: center; gap: clamp(.9rem, 3vw, 1.9rem); font-size: .9rem; }
 nav a, footer a { color: var(--muted); font-weight: 600; text-decoration: none; }
 footer a:hover { color: var(--accent); }
-nav a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: .35rem; }
 .site-header nav { flex-wrap: wrap; justify-content: flex-end; }
-.site-header nav a:not(.discord-action):hover { color: var(--accent); text-decoration: underline; text-underline-offset: .25em; }
-
-/* Frosted Discord buttons, used on pine. */
-.minecraft-button {
-  border: 1px solid #b48f86;
-  border-radius: var(--radius);
-  background: rgb(175 100 119 / 27%);
-  color: #fff0de;
-  text-decoration: none;
-}
-.minecraft-button:hover { background: rgb(175 100 119 / 43%); }
-.minecraft-button { flex: none; min-height: 40px; padding: .55rem .7rem; font-size: .85rem; font-weight: 700; }
-.site-header .minecraft-button { display: inline-flex; align-items: center; justify-content: center; gap: .45em; max-width: 100%; }
-.minecraft-button span { white-space: nowrap; }
 
 .discord-fallback {
   position: fixed;
@@ -185,8 +162,6 @@ nav a[aria-current="page"] { color: var(--accent); text-decoration: underline; t
 }
 .pack-grid { border-top: 2px solid var(--pine); }
 .pack { display: grid; grid-template-columns: 30% 1fr auto; align-items: center; gap: .2rem 1rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
-.pack p { grid-area: 1 / 2; margin: 0; color: var(--muted); font-size: .96rem; }
-.pack p strong { font-weight: 600; }
 .pack code { grid-area: 2 / 2; color: #5b5244; font: .84rem/1.4 var(--mono); overflow-wrap: anywhere; }
 .launcher-download { grid-area: 1 / 3 / 3; font-size: .9rem; }
 .pack-next { margin: 1.15rem 0 0; color: var(--muted); font-size: .97rem; }
@@ -239,7 +214,6 @@ footer { border-top: 1px solid #31384a; background: var(--pine-deep); }
   .step { display: grid; grid-template-columns: minmax(220px, 36%) 1fr; gap: 1.25rem; }
   .step-body { padding: 0; }
   .pack { grid-template-columns: 1fr auto; }
-  .pack p { grid-area: 2 / 1 / auto / -1; }
   .pack code { grid-area: 3 / 1 / auto / -1; }
   .launcher-download { grid-area: 1 / 2; }
 }
@@ -248,10 +222,6 @@ footer { border-top: 1px solid #31384a; background: var(--pine-deep); }
 }
 @media (max-width: 740px) {
   .header-inner { flex-wrap: wrap; gap: .3rem 1rem; padding-block: .9rem .75rem; }
-  .brand-mark i { width: 28px; height: 29px; }
-  .brand-name { display: block; }
-  .brand small { display: none; }
-  .site-header nav { justify-content: start; gap: .25rem 1rem; font-size: .85rem; }
   .hero-motion { max-height: 330px; aspect-ratio: 2 / 1; }
   h1 { font-size: clamp(2.55rem, 11.5vw, 3.5rem); }
 }
@@ -261,9 +231,6 @@ footer { border-top: 1px solid #31384a; background: var(--pine-deep); }
   .launcher-download { grid-area: 4 / 1; justify-self: start; }
 }
 @media (max-width: 480px) {
-  .brand { gap: .45rem; }
-  .brand-mark { width: 28px; height: 29px; }
-  .site-header .minecraft-button { min-height: 36px; padding: .4rem .57rem; font-size: .79rem; }
   .setup, .linking { padding-top: 2.2rem; }
   .step-visual { min-height: 118px; }
   .voice-tip { gap: .75rem; padding-inline: .85rem; }
@@ -276,18 +243,16 @@ footer { border-top: 1px solid #31384a; background: var(--pine-deep); }
 @media (pointer: coarse) {
   :is(.site-header nav, .step-actions, .footer-links) a, .launcher-download { display: inline-flex; align-items: center; gap: .3em; min-height: 44px; }
   .step-actions, .footer-links { row-gap: 0; }
-  .brand { min-height: 44px; }
   .discord-fallback button { width: 44px; height: 44px; }
-  .site-header .minecraft-button { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto; }
   .hero-motion-video { visibility: hidden; }
-  :is(.minecraft-button, button):active { transform: none; }
+  button:active { transform: none; }
 }
 
-/* Logo and menu sit in the corners, as far from the side as they are from the lights above. */
+/* The menu sits in the corner, as far from the side as it is from the lights above. */
 @media (min-width: 741px) {
   .site-header .header-inner { width: auto; margin-inline: clamp(16px, 1.5vw, 26px); }
   .has-world .site-header .header-inner { padding-top: 12px; }

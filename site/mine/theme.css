@@ -12,8 +12,6 @@
 /* ---------- Header sits on the sky ---------- */
 .has-world .site-header { position: absolute; z-index: 3; inset: 0 0 auto; border: 0; padding-bottom: 46px; background: linear-gradient(#060a1ef0, #060a1eb0 45%, #060a1e00); pointer-events: none; }
 .has-world .site-header a { pointer-events: auto; }
-.has-world .site-header nav a:not(.minecraft-button), .has-world .brand-name { text-shadow: 0 2px 4px #000a; }
-.has-world .minecraft-button { border: 2px solid #000; border-radius: 0; background: #0009; color: #fff; }
 
 /* ---------- Game buttons ---------- */
 .mc-btn, .has-world main > .shell a.mc-btn {
@@ -26,25 +24,37 @@
 .mc-btn:active { translate: 0 2px; }
 .mc-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
-/* The way to the player commands: a gold game button, so it stands out from the plain links */
-.has-world .site-header nav a.nav-players { display: inline-flex; align-items: center; gap: .45em; min-height: 40px; padding: 2px 10px 4px; border: 6px solid; border-image: url("https://cdn.fibo.lol/xqcupdates/media/mine/vanilla/button.png") 3 fill / 6px; color: #ffe04a; font: 400 16px/1 var(--pixel); text-decoration: none; text-shadow: 2px 2px #3f3f3f; image-rendering: pixelated; white-space: nowrap; }
-.has-world .site-header nav a.nav-players:is(:hover, :focus-visible, [aria-current]) { border-image-source: url("https://cdn.fibo.lol/xqcupdates/media/mine/vanilla/button_highlighted.png"); color: #ffef8a; text-decoration: none; }
-.hero-buttons .is-players { color: #ffe04a; }
-/* Phones: name and Discord on the first row, the two pages on the second. */
+/* The way to the player commands stands out in gold; Discord carries its logo and the server's globe */
+.mc-btn.is-players { color: #ffe04a; }
+.mc-btn.is-players b { color: #7dff6a; font-weight: 400; }
+.mc-btn.is-discord { align-items: center; gap: .6em; }
+.mc-btn img { display: block; flex: none; filter: drop-shadow(2px 2px #3f3f3f); }
+.mc-btn .is-pixel { image-rendering: pixelated; }
+
+.has-world .site-header nav { gap: 8px; margin-left: auto; }
+.has-world :is(.site-header, .footer-links, .discord-fallback) a.mc-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: 44px; padding: 2px 12px 4px; color: #fff; font: 400 16px/1 var(--pixel); text-decoration: none; white-space: nowrap; }
+.has-world .site-header a.mc-btn.is-players { color: #ffe04a; }
+.has-world .site-header a.mc-btn[aria-current] { border-image-source: url("https://cdn.fibo.lol/xqcupdates/media/mine/vanilla/button_highlighted.png"); }
 @media (max-width: 740px) {
-  .has-world .site-header .header-inner { gap: .45rem .9rem; }
-  .has-world .site-header nav { display: contents; }
-  .has-world .site-header nav .minecraft-button { order: 1; margin-left: auto; }
-  .has-world .site-header nav a:not(.minecraft-button) { order: 2; }
+  .has-world .site-header nav { flex: 1; flex-wrap: nowrap; justify-content: space-between; gap: 4px; margin: 0; }
+  .has-world .site-header a.mc-btn { padding-inline: 5px; }
+  .has-world .site-header .is-discord { gap: 5px; }
+  .site-header .is-long { display: none; }
+  .site-header .is-players > span { display: inline-block; }
+  .site-header .is-players > span::first-letter { text-transform: uppercase; }
 }
-:is(.nav-players, .is-players) b { color: #7dff6a; font-weight: 400; }
+@media (max-width: 480px) {
+  .has-world .site-header a.mc-btn { padding-inline: 10px; }
+  .site-header .is-discord span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 360px) { .has-world .site-header a.mc-btn { padding-inline: 3px; } }
 
 /* ---------- Opening ---------- */
-.hero-world { position: relative; height: 420vh; background: #0b1030 url("https://cdn.fibo.lol/xqcupdates/media/mine/opening-2.webp") 72% 0 / auto max(100vh, 62.5vw) no-repeat; user-select: none; }
+.hero-world { position: relative; height: 420vh; background: #0b1030 url("https://cdn.fibo.lol/xqcupdates/media/mine/opening-3.webp") 72% 0 / auto max(100vh, 62.5vw) no-repeat; user-select: none; }
 .hero-view { position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .hero-view canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
 .is-ready .hero-view canvas { opacity: 1; }
-.no-3d.hero-world { height: 100vh; background-image: url("https://cdn.fibo.lol/xqcupdates/media/mine/poster-wall.webp"); }
+.no-3d.hero-world { height: 100vh; background-image: url("https://cdn.fibo.lol/xqcupdates/media/mine/opening-wall.webp"); }
 .hero-menu { opacity: clamp(0, calc(1 - var(--p, 0) * 7), 1); }
 .hero-world h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* A player's name, the way the game floats it over their head */
@@ -53,8 +63,7 @@
 .hero-chat p { max-width: min(480px, 90vw); margin: 0; padding: 4px 10px 5px 8px; overflow: hidden; background: #00000080; color: #ff5; font: 400 16px/1.15 var(--pixel), system-ui, sans-serif; text-overflow: ellipsis; text-shadow: 2px 2px #3f3f15; white-space: nowrap; transition: opacity .7s; }
 .hero-chat .is-out { opacity: 0; }
 .hero-menu { position: absolute; inset: auto 0 clamp(18px, 4.5vh, 46px); display: grid; justify-items: center; gap: 12px; padding: 60px 5% 0; background: linear-gradient(#05081800, #050818b0); }
-.hero-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.hero-buttons .mc-btn { min-width: min(300px, 80vw); }
+.hero-menu .mc-btn { min-width: min(300px, 80vw); }
 .is-under .hero-menu { visibility: hidden; }
 .hero-note { margin: 0; color: #e2e6f5; font: 400 16px/1.2 var(--pixel); text-align: center; text-shadow: 2px 2px #0008; }
 
@@ -71,7 +80,6 @@
 .big-heading h2 span { display: block; }
 .big-heading h2 em { display: block; margin: -.16em 0 0 .9em; color: #ffd98a; font: 400 .6em/1 var(--pixel); text-shadow: 0 3px 0 #8a4a20, 0 5px 16px #000a; rotate: -4deg; }
 .has-world .big-heading :is(p, div) { margin: 0; color: #eceef4; font-size: 1.06rem; text-shadow: 0 1px 3px #000; }
-.has-world .big-heading p + p { margin-top: .7rem; }
 .has-world main > .shell a:not(.mc-btn) { color: #ffe08a; text-decoration-color: #ffe08a88; }
 .has-world main > .shell a:not(.mc-btn):hover { color: #fff; }
 .has-world main > .shell a:focus-visible { outline-color: #fff; }
@@ -141,6 +149,7 @@
 /* Bedrock */
 .has-world footer.bedrock { margin-top: clamp(6rem, 12vw, 10rem); padding: 60px 0 110px; border-top: 0; background: linear-gradient(#000a, #000000d0), url("https://cdn.fibo.lol/xqcupdates/media/mine/vanilla/bedrock.png") 0 0 / 48px; image-rendering: pixelated; }
 .has-world .footer-inner { flex-wrap: wrap; font-size: 1rem; }
+.has-world .footer-links { align-items: center; gap: .6rem 1.4rem; }
 .bedrock-title { flex: 100%; margin: 0 0 1.4rem; color: #fff; font: 400 clamp(32px, 5.6vw, 72px)/1.05 var(--pixel); text-shadow: .07em .07em #000; }
 
 @media (max-width: 960px) {
@@ -148,7 +157,6 @@
   .has-world .step { display: grid; grid-template-columns: 78px 1fr; padding: 0 4px; }
   .has-world .steps { gap: 18px; }
   .big-heading { grid-template-columns: 1fr; }
-  .big-heading > .mc-btn { justify-self: start; }
 }
 @media (max-width: 740px) {
   .has-world .step { grid-template-columns: 1fr; justify-items: center; }
@@ -182,11 +190,10 @@ body:has(.mine-bar:not([hidden])) .hero-menu { bottom: 78px; }
 @media (max-width: 960px) { .big-heading { row-gap: 1.8rem; } }
 .hero-fills :is(.mine-strata, .mine-holes, .mine-dark) { display: none; }
 @media (max-width: 1080px) { .has-world .pack-grid { grid-template-columns: minmax(0, 460px); justify-content: center; } }
-/* Wide windows: logo and buttons on the left, the tree on the right */
+/* Wide windows: logo and button on the left, the tree on the right */
 @media (min-aspect-ratio: 1/1) {
   .hero-world:not(.no-3d) .hero-menu { inset: var(--menu-y, 60%) auto auto var(--menu-x, 27%) !important; width: max-content; padding: 0; background: none; translate: -50% 0; }
-  .hero-world:not(.no-3d) .hero-buttons { max-width: calc(min(250px, 19vw) * 2 + 12px); }
-  .hero-world:not(.no-3d) .hero-buttons .mc-btn { min-width: min(250px, 19vw); }
+  .hero-world:not(.no-3d) .hero-menu .mc-btn { min-width: min(250px, 19vw); }
 }
 .painting { overflow: hidden; }
 .painting .hero-motion-video { scale: 1.09; transform-origin: 50% 100%; }

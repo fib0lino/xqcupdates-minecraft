@@ -238,7 +238,7 @@ export function nameTag(name) {
     ctx.font = font; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff"; ctx.fillText(name, 8, h / 2 + 1);
   });
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false }));
-  s.userData.shape = w / h;
+  s.userData.ratio = w / h;
   s.renderOrder = 6; // above whatever floats up
   return s;
 }
@@ -416,10 +416,10 @@ export function createCrew({ scene, terrain, camera, sparks, images, tools }) {
         w.shadow.material.opacity = clamp(1 - max(0, q.y + hop) * .5, .2, 1);
         // A name keeps its size on screen, like a caption
         const far = camera.position.z - z, unit = far * px, high = unit * (w === poked ? 21 : 17);
-        w.tag.scale.set(high * w.tag.userData.shape, high, 1);
+        w.tag.scale.set(high * w.tag.userData.ratio, high, 1);
         const base = w.floor + min(0, q.y) + TALL + .55; // without the hops, so names do not trade places in mid-jump
         eye.set(x, base, z + .2).project(camera);
-        const pxH = high / unit, X = eye.x * view.w / 2, Y = eye.y * view.h / 2, half = pxH * w.tag.userData.shape / 2;
+        const pxH = high / unit, X = eye.x * view.w / 2, Y = eye.y * view.h / 2, half = pxH * w.tag.userData.ratio / 2;
         w.tagAt = { X, Y, half, pxH, unit, x, y: base + max(0, q.y) + hop + high / 2, z: z + .2 };
         w.box.min.set(x - 1, w.floor, z - .7); w.box.max.set(x + 1, w.pos.y + TALL, z + .7);
       }

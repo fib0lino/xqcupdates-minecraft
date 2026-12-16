@@ -467,7 +467,7 @@
   let swallow = false;
 
   const OFF_LIMITS = ".mine-hud, [data-no-mine], dialog, button, input, .discord-fallback, .hero-world";
-  const READABLE = "a, p, h1, h2, h3, li, code, kbd, strong, dt, dd, img, .brand";
+  const READABLE = "a, p, h1, h2, h3, li, code, kbd, strong, dt, dd, img";
 
   function cellUnderPointer() {
     const x = Math.floor((pointer.x + scrollX) / B), y = Math.floor((pointer.y + scrollY) / B);

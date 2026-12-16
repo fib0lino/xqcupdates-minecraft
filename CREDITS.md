@@ -4,7 +4,7 @@ A community site for the xQcUpdates Minecraft server. Not an official Minecraft 
 
 ## Minecraft
 
-Textures and interface sprites in `site/mine/src/tex/` and the linked `mine/vanilla/`, the `face*.png` files and the rendered pictures (`poster*.webp`, `village.webp`, `world-blur.webp`) come from Minecraft 1.21.11 and belong to Mojang. They are not covered by any open license. `vanilla/mine.ttf` is traced from the game's font texture.
+Textures and interface sprites in `site/mine/src/tex/` and the linked `mine/vanilla/`, the `face*.png` files and the rendered pictures (`opening*.webp`, `village.webp`, `world-blur.webp`) come from Minecraft 1.21.11 and belong to Mojang. They are not covered by any open license. `vanilla/mine.ttf` is traced from the game's font texture.
 
 ## Code
 
