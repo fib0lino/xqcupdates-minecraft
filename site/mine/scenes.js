@@ -355,7 +355,7 @@
 
   function mount(host, scene) {
     host.innerHTML = `
-      <div class="scene-screen"><div class="scene-stage" aria-hidden="true" inert>${scene.html}</div></div>
+      <div class="scene-screen"><div class="scene-stage" aria-hidden="true" inert>${scene.html.replaceAll("<img ", '<img loading="lazy" ')}</div></div>
       <div class="scene-side" data-no-mine>
         <h3>${scene.title}</h3>
         <ol class="scene-chapters">${scene.chapters.map(([id, text]) => `<li><button type="button" data-go="${id}">${text}</button></li>`).join("")}</ol>

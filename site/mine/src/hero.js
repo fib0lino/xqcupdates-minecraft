@@ -7,74 +7,13 @@ import atlasURL from "./tex/atlas.png";
 import moonURL from "./tex/moon.png";
 import cloudsURL from "./tex/clouds.png";
 import crackURL from "./tex/crack.png";
+import { blockMaterial, bufferOf, fixed, haloTexture, halosOf, image, pixelTexture, skyOf, Sparks, uniforms } from "./kit.js";
 import { createCrew, CREW_SKINS } from "./crew.js";
 
-THREE.ColorManagement.enabled = false; // the game mixes light in plain sRGB, so do the same
 const B = 48, FOV = 45, TAN = Math.tan(FOV / 2 * Math.PI / 180);
 const CX = 16, CY = 8;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t) => t * t * (3 - 2 * t);
-const image = (url) => new Promise((done, fail) => { const i = new Image(); i.onload = () => done(i); i.onerror = fail; i.src = url; });
-
-function pixelTexture(img, { mips = 0, repeat = false } = {}) {
-  const t = new THREE.Texture(img);
-  t.magFilter = THREE.NearestFilter;
-  t.minFilter = THREE.NearestFilter;
-  t.generateMipmaps = false;
-  if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  if (mips) { // stop before tiles start bleeding into each other
-    const levels = [];
-    for (let l = 0; l <= mips; l += 1) {
-      const c = document.createElement("canvas");
-      c.width = img.width >> l; c.height = img.height >> l;
-      const ctx = c.getContext("2d", { willReadFrequently: true });
-      ctx.drawImage(l ? levels[l - 1] : img, 0, 0, c.width, c.height);
-      levels.push(c);
-    }
-    t.image = levels[0];
-    t.mipmaps = levels;
-    t.minFilter = THREE.NearestMipmapLinearFilter;
-  }
-  t.needsUpdate = true;
-  return t;
-}
-
-const uniforms = {
-  torch: { value: new THREE.Vector3(0, -99, 0) },
-  torchOn: { value: 0 },
-  flicker: { value: 1 },
-  time: { value: 0 },
-  fog: { value: new THREE.Color("#141b3d") },
-};
-function blockMaterial(map, extra = {}) {
-  return new THREE.ShaderMaterial({
-    uniforms: { map: { value: map }, ...uniforms },
-    vertexShader: `
-      attribute vec3 lit; centroid varying vec2 vUv; varying vec3 vLit; varying vec3 vPos; varying float vFar;
-      void main() {
-        vUv = uv; vLit = lit;
-        vec4 w = modelMatrix * vec4(position, 1.0); vPos = w.xyz;
-        vec4 v = viewMatrix * w; vFar = -v.z;
-        gl_Position = projectionMatrix * v;
-      }`,
-    fragmentShader: `
-      uniform sampler2D map; uniform vec3 torch; uniform float torchOn; uniform float flicker; uniform vec3 fog;
-      centroid varying vec2 vUv; varying vec3 vLit; varying vec3 vPos; varying float vFar;
-      void main() {
-        vec4 t = texture2D(map, vUv);
-        if (t.a < .4) discard;
-        float near = clamp(1.0 - distance(vPos, torch) / 11.0, 0.0, 1.0);
-        vec3 light = vec3(.20, .21, .26)
-          + vec3(.36, .45, .74) * pow(vLit.x, 1.35)
-          + vec3(1.12, .76, .40) * pow(vLit.y, 1.7) * flicker
-          + vec3(1.05, .78, .48) * near * near * torchOn * flicker;
-        vec3 c = t.rgb * vLit.z * min(light, vec3(1.32, 1.18, 1.08));
-        float haze = smoothstep(52.0, 128.0, vFar) * .72;
-        gl_FragColor = vec4(mix(c, fog, haze), 1.0);
-      }`,
-    ...extra,
-  });
-}
 
 /* ---------- The logo, in blocks ---------- */
 
@@ -182,59 +121,7 @@ function ornamentMaterial(phase) {
   });
 }
 
-/** Small square sparkles, all drawn in one go. */
-class Sparks {
-  constructor(max = 900) {
-    this.max = max; this.next = 0;
-    this.pos = new Float32Array(max * 3).fill(-999); this.vel = new Float32Array(max * 3);
-    this.look = new Float32Array(max * 4); this.age = new Float32Array(max).fill(9); this.span = new Float32Array(max).fill(1); this.size = new Float32Array(max);
-    this.fall = new Float32Array(max);
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(this.pos, 3));
-    g.setAttribute("look", new THREE.BufferAttribute(this.look, 4));
-    this.scale = { value: 900 };
-    this.points = new THREE.Points(g, new THREE.ShaderMaterial({
-      uniforms: { scale: this.scale }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      vertexShader: `attribute vec4 look; uniform float scale; varying vec3 c;
-        void main() { c = look.rgb; vec4 v = viewMatrix * vec4(position, 1.0); gl_PointSize = clamp(scale * look.a / -v.z, 0.0, 40.0); gl_Position = projectionMatrix * v; }`,
-      fragmentShader: `varying vec3 c; void main() { // a five pixel cross
-        vec2 q = abs(floor(gl_PointCoord * 5.0) - 2.0); if (min(q.x, q.y) > .5) discard;
-        gl_FragColor = vec4(c * (q.x + q.y < .5 ? 1.0 : q.x + q.y < 1.5 ? .75 : .35), 1.0); }`,
-    }));
-    this.points.frustumCulled = false;
-  }
-  add(x, y, z, vx, vy, vz, color, size, span, fall = 0) {
-    const i = this.next; this.next = (i + 1) % this.max;
-    this.pos.set([x, y, z], i * 3); this.vel.set([vx, vy, vz], i * 3); this.look.set([...color, 0], i * 4);
-    this.age[i] = 0; this.span[i] = span; this.size[i] = size; this.fall[i] = fall;
-  }
-  burst(at, count, speed, color, size, fall) {
-    for (let i = 0; i < count; i += 1) {
-      const a = Math.random() * Math.PI * 2, v = speed * (.4 + Math.random() * .6);
-      this.add(at.x, at.y, at.z + .4, Math.cos(a) * v, (fall ? Math.random() : Math.sin(a)) * v, Math.abs(Math.sin(a)) * v * .6, color, size, .5 + Math.random() * .5, fall);
-    }
-  }
-  step(dt) {
-    for (let i = 0; i < this.max; i += 1) {
-      if (this.age[i] >= this.span[i]) { this.look[i * 4 + 3] = 0; continue; }
-      this.age[i] += dt;
-      this.vel[i * 3 + 1] -= this.fall[i] * dt;
-      for (let a = 0; a < 3; a += 1) this.pos[i * 3 + a] += this.vel[i * 3 + a] * dt;
-      this.look[i * 4 + 3] = this.size[i] * Math.sin(Math.min(1, this.age[i] / this.span[i]) * Math.PI);
-    }
-    this.points.geometry.attributes.position.needsUpdate = this.points.geometry.attributes.look.needsUpdate = true;
-  }
-}
 const GOLD = [1, .82, .4], SNOW = [.75, .85, 1], AQUA = [.35, .9, 1];
-
-function bufferOf({ pos, uv, lit, index }) {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-  g.setAttribute("lit", new THREE.Float32BufferAttribute(lit, 3));
-  g.setIndex(index);
-  return g;
-}
 
 /* ---------- The scene ---------- */
 
@@ -261,63 +148,22 @@ async function mount(section) {
     const old = chunks.get(key);
     if (old) { old.geometry.dispose(); scene.remove(old); chunks.delete(key); }
     if (!data.index.length) return;
-    const mesh = new THREE.Mesh(bufferOf(data), material);
+    const mesh = fixed(new THREE.Mesh(bufferOf(data), material));
     chunks.set(key, mesh);
     scene.add(mesh);
   }
-  for (let cx = 0; cx * CX < SX; cx += 1) for (let cy = 0; cy * CY < SY; cy += 1) buildChunk(cx, cy);
-
-  // Sky: gradient, stars, the game's moon and clouds
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 24, 16), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false,
-    vertexShader: "varying vec3 p; void main() { p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `varying vec3 p; void main() {
-      float h = p.y;
-      vec3 c = mix(vec3(.31, .22, .40), vec3(.10, .13, .31), smoothstep(-.04, .20, h));
-      c = mix(c, vec3(.025, .035, .11), smoothstep(.16, .62, h));
-      gl_FragColor = vec4(c, 1.0); }`,
-  }));
-  scene.add(sky);
-  const starAt = [];
-  for (let i = 0; i < 900; i += 1) {
-    const a = Math.random() * Math.PI * 2, y = Math.random() ** .8 * .95 + .04, r = Math.sqrt(1 - Math.min(.99, y * y));
-    starAt.push(Math.cos(a) * r * 380, y * 380, Math.sin(a) * r * 380);
+  for (let cx = 0; cx * CX < SX; cx += 1) {
+    await new Promise((done) => { setTimeout(done); }); // a slice at a time, so the page keeps responding
+    for (let cy = 0; cy * CY < SY; cy += 1) buildChunk(cx, cy);
   }
-  const stars = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(starAt, 3)),
-    new THREE.PointsMaterial({ color: "#dfe6ff", size: 2, sizeAttenuation: false, transparent: true, opacity: .75, depthWrite: false }));
-  scene.add(stars);
-  const moon = new THREE.Mesh(new THREE.PlaneGeometry(74, 74), new THREE.MeshBasicMaterial({ map: pixelTexture(moonImg), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
-  const cloudMap = pixelTexture(cloudImg, { repeat: true });
-  cloudMap.repeat.set(.22, .22);
-  const clouds = new THREE.Mesh(new THREE.PlaneGeometry(680, 680), new THREE.MeshBasicMaterial({ map: cloudMap, transparent: true, opacity: .2, color: "#b7c4ff", depthWrite: false, side: THREE.DoubleSide }));
-  clouds.rotation.x = -Math.PI / 2;
-  clouds.position.set(SX / 2, 108, -90);
-  scene.add(moon, clouds);
 
-  // Soft halos around every lamp
-  const halo = document.createElement("canvas");
-  halo.width = halo.height = 64;
-  const hctx = halo.getContext("2d"), grad = hctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  grad.addColorStop(0, "rgb(255 255 255 / .75)"); grad.addColorStop(.25, "rgb(255 255 255 / .22)"); grad.addColorStop(1, "rgb(255 255 255 / 0)");
-  hctx.fillStyle = grad; hctx.fillRect(0, 0, 64, 64);
-  const haloMap = new THREE.CanvasTexture(halo);
-  const COLORS = { lantern: ["#ffb45c", 7], glowstone: ["#ffd98a", 13], window: ["#ffae52", 3], bulb_red: ["#ff5548", 2.4], bulb_gold: ["#ffc34d", 2.4], bulb_blue: ["#58a8ff", 2.4] };
+  const { sky, stars, moon, clouds } = skyOf(moonImg, cloudImg), cloudMap = clouds.material.map, haloMap = haloTexture();
+  scene.add(sky, stars, moon, clouds);
   let halos = [];
   function buildHalos() {
     halos.forEach((h) => { scene.remove(h); h.geometry.dispose(); h.material.dispose(); });
-    const found = {};
-    terrain.blocks.forEach((id, i) => {
-      const name = KINDS[id]?.[0];
-      if (!COLORS[name]) return;
-      const x = i % SX, z = Math.floor(i / SX) % SZ, y = Math.floor(i / (SX * SZ));
-      (found[name] ||= []).push(x + .5, y + (name === "lantern" ? .35 : .5), z + (name === "lantern" ? .5 : 1.06));
-    });
-    halos = Object.entries(found).map(([name, at]) => {
-      const points = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(at, 3)),
-        new THREE.PointsMaterial({ map: haloMap, color: COLORS[name][0], size: COLORS[name][1], transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-      scene.add(points);
-      return points;
-    });
+    halos = halosOf(terrain, haloMap);
+    scene.add(...halos);
   }
   buildHalos();
 
@@ -366,16 +212,14 @@ async function mount(section) {
   const roster = window.MINE_PEOPLE || { from: "", list: [] };
   const order = roster.list.map((p) => [Math.random(), p]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
   const capGeo = new THREE.BoxGeometry(.24, .15, .24), capMat = new THREE.ShaderMaterial({ // the gold top an ornament hangs from
-    vertexShader: "varying vec3 n; void main() { n = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    vertexShader: "varying vec3 n; void main() { n = normal; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }",
     fragmentShader: "varying vec3 n; void main() { gl_FragColor = vec4(vec3(1.0, .80, .30) * (n.y > .5 ? 1.0 : n.z > .5 ? .92 : .6), 1.0); }",
   });
   const wall = order.map(([file, name], i) => {
-    const mat = ornamentMaterial(i / order.length), mesh = new THREE.Mesh(ball, mat), cap = new THREE.Mesh(capGeo, capMat);
-    cap.position.y = .54;
-    mesh.add(cap);
+    const mat = ornamentMaterial(i / order.length), mesh = new THREE.Mesh(ball, mat);
     mesh.visible = false;
     scene.add(mesh);
-    const who = { name, mesh, cap, mat, home: null, r: [0, 1, 2, 3].map(() => Math.random()), born: Infinity, focus: 0, stage: 0, last: new THREE.Vector3(), i, away: 0, slot: null };
+    const who = { name, mesh, mat, home: null, r: [0, 1, 2, 3].map(() => Math.random()), born: Infinity, focus: 0, stage: 0, last: new THREE.Vector3(), i, away: 0, slot: null };
     mesh.userData.who = who;
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -397,6 +241,17 @@ async function mount(section) {
     img.src = roster.from + file;
     return who;
   });
+  // All the gold tops together, each following its ornament
+  const caps = new THREE.InstancedMesh(capGeo, capMat, Math.max(1, wall.length)), onTop = new THREE.Matrix4().makeTranslation(0, .54, 0), gone = new THREE.Matrix4().makeScale(0, 0, 0), capAt = new THREE.Matrix4();
+  caps.frustumCulled = false;
+  scene.add(caps);
+  function placeCaps() {
+    for (const w of wall) {
+      if (w.mesh.visible) w.mesh.updateMatrixWorld();
+      caps.setMatrixAt(w.i, w.mesh.visible && w.capped ? capAt.multiplyMatrices(w.mesh.matrixWorld, onTop) : gone);
+    }
+    caps.instanceMatrix.needsUpdate = true;
+  }
   const sway = { x: 0, y: 0 };
   // A place on the side of the tree that faces you, row by row from the top.
   let n = 0;
@@ -460,7 +315,7 @@ async function mount(section) {
       w.mesh.scale.setScalar(Math.max(.001, size));
       const way = r[0] < .5 ? -1 : 1, roll = smooth(clamp(down * .4 + away * .6)) * Math.PI * 2 * way, calm = still ? 0 : Math.sin(t * .7 + r[1] * 9) * .22 * away * (1 - rest);
       w.mesh.rotation.set(roll, home.turn * (1 - down) * (1 - w.focus) + sway.x * .12 * (1 - rest) + rest * Math.PI * 2 * way + calm, angle * 1.6 + calm * .5);
-      w.cap.visible = rest < .5;
+      w.capped = rest < .5;
       w.mat.uniforms.focus.value = w.focus;
       w.ndc = w.mesh.position.clone().project(camera);
 
@@ -680,6 +535,9 @@ async function mount(section) {
   function frame(now) {
     if (!visible) { running = false; return; }
     requestAnimationFrame(frame);
+    const p = clamp((scrollY - section.offsetTop) / total), moving = eased === null || Math.abs(p - eased) > .0003;
+    // Fast monitors get every frame while scrolling; the rest of the time about 80 a second is plenty.
+    if (!moving && now - clock.last < (reduce.matches && !mouse.in ? 100 : 12)) return;
     const took = now - clock.last, dt = clamp(took / 1000 || .016, 0, .05); // the first frame can be stamped before the clock started
     // Too slow for this graphics card: draw fewer pixels rather than fewer frames.
     if (took < 200) { slow.push(took); if (slow.length > 24) slow.shift(); }
@@ -693,7 +551,6 @@ async function mount(section) {
     const still = reduce.matches;
     if (!still) clock.time += dt;
     const t = clock.time;
-    const p = clamp((scrollY - section.offsetTop) / total);
     eased = eased === null || still || Math.abs(p - eased) > .6 ? p : eased + (p - eased) * (1 - Math.exp(-dt * (p === 1 ? 18 : 6)));
     if (Math.abs(p - eased) < .0003) eased = p;
     if (!still) {
@@ -721,6 +578,7 @@ async function mount(section) {
     section.style.cursor = poked ? "pointer" : "";
     uniforms.time.value = t;
     moveWall(dt, eased, t, hit);
+    placeCaps();
     uniforms.torchOn.value += ((hit ? 1 : 0) - uniforms.torchOn.value) * (1 - Math.exp(-dt * 8));
     if (hit) uniforms.torch.value.lerp(hit.point.clone().addScaledVector(ray.ray.direction, -1.6), 1 - Math.exp(-dt * 14));
     if (held) {
@@ -739,7 +597,11 @@ async function mount(section) {
       }
       crackMap.offset.x = Math.min(9, Math.floor(progress * 10)) / 10;
     }
-    if (eased < .5) crew.update(dt, t, { scroll: eased, still, lookAt: seen, poked, cheered, px: 2 * TAN / H, view: { w: W, h: H } });
+    // Far below the village nobody sees the people, the snowfall or the smoke
+    const near = eased < .5;
+    if (near !== Boolean(crew.group.parent)) { if (near) scene.add(crew.group, ...puffs.map((puff) => puff.m)); else scene.remove(crew.group, ...puffs.map((puff) => puff.m)); }
+    snow.visible = camera.position.y > 14;
+    if (near) crew.update(dt, t, { scroll: eased, still, lookAt: seen, poked, cheered, px: 2 * TAN / H, view: { w: W, h: H } });
     cheered = null;
     section.style.setProperty("--p", eased.toFixed(4));
     section.classList.toggle("is-under", eased > .24);
@@ -747,7 +609,7 @@ async function mount(section) {
     renderer.render(scene, camera);
   }
   const wake = () => { if (visible && !running) { running = true; clock.last = performance.now(); requestAnimationFrame(frame); } };
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake(); }).observe(section);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake(); }, { rootMargin: "-1px" }).observe(section);
   resize();
   addEventListener("resize", resize);
   wake();
@@ -755,7 +617,7 @@ async function mount(section) {
   // Used once, to take the still pictures the demos and the fallback are made from.
   const still = (at, to, w, h, hide = []) => {
     const keep = [camera.position.clone(), camera.aspect];
-    for (const k of hide) for (const o of { logo: [logo], people: [crew.group], names: crew.people.map((w) => w.tag), wall: [...wall.map((ball) => ball.mesh), sparks.points, aura] }[k]) o.visible = false;
+    for (const k of hide) for (const o of { logo: [logo], people: [crew.group], names: crew.people.map((w) => w.tag), wall: [...wall.map((ball) => ball.mesh), caps, sparks.points, aura] }[k]) o.visible = false;
     renderer.setPixelRatio(1); renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
     if (at) { camera.position.set(...at); camera.lookAt(...to); } else { place(0); camera.updateMatrixWorld(); }

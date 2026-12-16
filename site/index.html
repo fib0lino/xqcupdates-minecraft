@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="mine/mine.css">
   <link rel="stylesheet" href="mine/theme.css">
   <link rel="stylesheet" href="mine/scenes.css">
+  <link rel="modulepreload" href="mine/shared.bundle.js">
   <script src="discord-links.js" defer></script>
   <script src="hero-motion.js" defer></script>
   <script src="mine/headings.js" defer></script>
@@ -30,7 +31,7 @@
   <script src="mine/world.js" defer></script>
   <script src="mine/mine.js" defer></script>
   <script src="mine/people.js" defer></script>
-  <script src="mine/hero.bundle.js" defer></script>
+  <script type="module" src="mine/hero.bundle.js"></script>
 </head>
 <body class="holiday-guide has-world">
   <a class="skip-link" href="#packs">Skip to setup</a>
@@ -190,7 +191,7 @@
         <a class="mc-btn" href="https://discord.gg/xqcupdates">Join the Discord <span aria-hidden="true">↗</span></a>
       </div>
       <div class="painting hero-motion" aria-hidden="true">
-        <video class="hero-motion-video" poster="https://cdn.fibo.lol/xqcupdates/media/assets/holiday-hero-poster.webp" width="1280" height="640" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1"></video>
+        <video class="hero-motion-video" data-poster="https://cdn.fibo.lol/xqcupdates/media/assets/holiday-hero-poster.webp" width="1280" height="640" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1"></video>
       </div>
     </section>
 

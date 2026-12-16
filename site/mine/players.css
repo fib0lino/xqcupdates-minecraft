@@ -67,6 +67,9 @@
 
 /* ---------- The little game screen ---------- */
 .screen { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border: 3px solid #000; background: url("https://cdn.fibo.lol/xqcupdates/media/mine/village.webp") var(--view, 50% 92% / 300%) no-repeat; color: #fff; font: 400 16px/1.25 var(--pixel), "Monocraft", monospace; text-shadow: 2px 2px #3f3f3f; }
+.screen-stage, .screen-still { position: absolute; inset: 0; width: 100%; height: 100%; }
+.screen > :is(canvas) { opacity: 0; }
+.has-stage .screen > canvas { opacity: 1; transition: opacity .4s; }
 .is-small .screen { aspect-ratio: 16 / 8; }
 .screen-who { position: absolute; top: 8px; left: 8px; padding: 3px 8px 5px; background: #000000a0; }
 .screen-who b { color: #ffd75e; font-weight: 400; }
@@ -74,13 +77,15 @@
 .screen-pause::before { width: 12px; height: 14px; background: linear-gradient(90deg, #fff 4px, #0000 4px 8px, #fff 8px); content: ""; }
 .screen-pause[aria-label^="Play"]::before { background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .screen-pause:focus-visible { outline: 2px solid #fff; }
-.screen-says { position: absolute; bottom: 48px; left: 4px; max-width: calc(100% - 8px); padding: 4px 8px 6px; background: #000000a8; color: #fff; }
+.screen-says { position: absolute; bottom: 4px; left: 4px; max-width: calc(100% - 8px); padding: 4px 8px 6px; background: #000000a8; color: #fff; }
 .screen-bar { position: absolute; inset: auto 4px 4px; min-height: 32px; padding: 5px 8px 7px; background: #000000b8; overflow-wrap: anywhere; }
 .screen-bar i { display: inline-block; width: 10px; height: 2px; margin-left: 2px; background: #fff; animation: screen-caret .8s steps(1) infinite; }
+.has-world .topic .screen-key { position: absolute; bottom: 14px; left: 50%; padding: 6px 18px 12px; font-size: 24px; text-shadow: none; translate: -50% 0; }
+.has-world .topic .screen-key.is-down { padding-block: 8px 8px; background: #bdbdbd; box-shadow: inset 2px 2px #8b8b8b, inset -2px -2px #fff; }
 .screen-list { position: absolute; bottom: 38px; left: 4px; margin: 0; padding: 0; background: #000000d8; list-style: none; }
 .screen-list li { padding: 2px 8px 4px; color: #a8a8a8; white-space: nowrap; }
 .screen-list li:first-child { color: #ffff55; }
-.screen [hidden] { display: none; }
+.has-world .topic .screen [hidden] { display: none; }
 @keyframes screen-caret { 50% { opacity: 0; } }
 
 .has-world.guide footer.bedrock { margin-top: 0; padding: 34px 0 44px; }

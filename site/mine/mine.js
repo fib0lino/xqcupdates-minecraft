@@ -170,6 +170,7 @@
     chunks = [];
     for (let c = 0; c * CHUNK < rows; c += 1) drawChunk(c);
     sizeOverlay();
+    measureHero();
     updateDepth();
   }
 
@@ -195,14 +196,18 @@
     strata.replaceChildren();
     for (let first = 0; first < rows; first += CHUNK) {
       const top = first * B;
-      const { ctx } = newCanvas(strata, top, Math.min(CHUNK * B, height - top));
+      // One pixel per texture pixel, enlarged by CSS: the same picture in a ninth of the memory
+      const canvas = make("canvas", "", strata), count = Math.min(CHUNK, rows - first);
+      canvas.width = cols * 16; canvas.height = count * 16;
+      canvas.style.cssText = `top:${top}px;width:${cols * B}px;height:${count * B}px;image-rendering:pixelated`;
+      const ctx = canvas.getContext("2d");
       for (let y = first; y < Math.min(rows, first + CHUNK); y += 1) {
         for (let x = 0; x < cols; x += 1) {
-          const px = x * B, py = y * B - top;
-          sprite(ctx, world.at(x, y, 0), px, py);
+          const px = x * 16, py = (y - first) * 16;
+          sprite(ctx, world.at(x, y, 0), px, py, 16, 16);
           const dark = Math.min(.42, Math.max(0, (60 - world.yAt(y)) / 124 * (dusk ? .34 : .42)));
           ctx.fillStyle = `rgb(4 7 14 / ${dark})`;
-          ctx.fillRect(px, py, B, B);
+          ctx.fillRect(px, py, 16, 16);
         }
       }
     }
@@ -781,6 +786,10 @@
   /* ---------- The 3D opening plays by the same rules ---------- */
 
   let heroDepth = null, heroEnd = 0;
+  function measureHero() {
+    const el = document.querySelector(".hero-world");
+    if (el) heroEnd = el.offsetTop + el.offsetHeight - innerHeight;
+  }
   const spot = (x, y, name, size) => ({ x: (x + scrollX) / B - .5, y: (y + scrollY) / B - .5, name, material: null, scale: Math.min(1.2, Math.max(.35, size / B)) });
   window.MineGame = {
     on: () => state.mining && fine.matches && Boolean(world),
@@ -803,9 +812,10 @@
     },
     depth(y) {
       const next = Math.round(y);
-      const el = document.querySelector(".hero-world");
-      heroEnd = el.offsetTop + el.offsetHeight - innerHeight;
-      if (next !== heroDepth) { heroDepth = next; updateDepth(); }
+      if (next === heroDepth) return;
+      heroDepth = next;
+      measureHero();
+      updateDepth();
     },
   };
 

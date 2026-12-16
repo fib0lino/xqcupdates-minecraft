@@ -32,6 +32,10 @@
     if (reduce.matches) video.pause();
     else if (video.getBoundingClientRect().top < innerHeight) play();
   });
+  const poster = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) { video.poster = video.dataset.poster; poster.disconnect(); }
+  }, { rootMargin: '600px 0px' });
+  addEventListener('load', () => poster.observe(video), { once: true });
   // It sits at the bottom of the page: fetch and play it only while it is in view.
   new IntersectionObserver(([entry]) => {
     if (entry.isIntersecting) play();

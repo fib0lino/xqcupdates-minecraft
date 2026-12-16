@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "python3 -m http.server 8124 --bind 127.0.0.1 --directory site",
-    "build": "esbuild site/mine/src/hero.js --bundle --minify --format=iife --loader:.png=dataurl --legal-comments=eof --outfile=site/mine/hero.bundle.js",
+    "build": "esbuild site/mine/src/hero.js site/mine/src/stage.js --bundle --minify --format=esm --splitting --chunk-names=shared.bundle --loader:.png=dataurl --legal-comments=eof --outdir=site/mine --entry-names=[name].bundle",
     "deploy": "npx -y wrangler@4.173.1 deploy"
   },
   "devDependencies": {

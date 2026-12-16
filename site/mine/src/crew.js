@@ -15,14 +15,14 @@ import sEden from "./tex/crew/RetakeEden.png";
 import sSkibze from "./tex/crew/Skibze.png";
 import sTeddy from "./tex/crew/SleepyyTeddy.png";
 import sStup from "./tex/crew/stupdity503.png";
-import sVemoth from "./tex/crew/Vemoth.png";
+import sVeamoth from "./tex/crew/Veamoth.png";
 import sXdoda from "./tex/crew/XdodaXpng.png";
 import sZaynom from "./tex/crew/Zaynom.png";
 
 const TAU = Math.PI * 2, { sin, cos, abs, max, min } = Math;
 const clamp = (v, a = 0, b = 1) => min(b, max(a, v));
-const SCALE = 1.8 * .9375 / 16; // blocks per skin pixel; the game uses .9375 / 16
-const TALL = 32 * SCALE;
+export const SCALE = 1.8 * .9375 / 16; // blocks per skin pixel; the game uses .9375 / 16
+export const TALL = 32 * SCALE;
 const LEAP = 1.05, DIP = .22, CHEER = 1.5; // seconds: in the air, bending the knees before, celebrating after
 const CYCLE = 24, APART = 1.0; // the best friends' loop, and how far each stands from their middle
 
@@ -30,7 +30,8 @@ const CYCLE = 24, APART = 1.0; // the best friends' loop, and how far each stand
 
 const wave = (p, t) => { p.rz = -2.65 + sin(t * 9) * .32; p.rx = -.1; p.hz = .1; };
 const cheer = (p, t) => { p.y = abs(sin(t * 5)) * .75; p.rz = -2.6 + sin(t * 10) * .2; p.lz = 2.6 - sin(t * 10) * .2; };
-const ACTS = {
+export const ACTS = {
+  cheer, waveHard: wave,
   wave(p, t) { if (t % 7 < 4.6) wave(p, t); else { p.hz = sin(t * 1.6) * .08; p.roll = sin(t * 1.6) * .03; } },
   dance(p, t) { // arms pump, hips go
     const b = t * 5.2;
@@ -99,7 +100,6 @@ const ACTS = {
       p.yaw = -s * .95; p.x = s * .68; p.look = 0; p.sway = sin(t * 1.7) * .06; p.y = sin(t * 2.6) * .03; p.closed = teddy;
       p[`${inner}x`] = -.5; p[`${inner}z`] = inZ * .35; p[`${outer}x`] = -1.5; p[`${outer}z`] = inZ * .5;
       p.hy = s * .6; p.hz = s * .24; p.hx = .06;
-      if (teddy && k > 9.2) stage.every("heart", .42, () => stage.float("heart", who.pair, 3.5));
     } else if (k < 21.6) { // sit down in the snow; Teddy is out within seconds
       const asleep = teddy && k > 15.6;
       p.closed = asleep || (teddy && k > 14.9 && k < 15.2);
@@ -110,7 +110,6 @@ const ACTS = {
         if (asleep) stage.every("z", 1.1, () => stage.float("z", who, 3.5));
       } else { // an arm around a sleepy friend, and a soft pat now and then
         p.lz = 1.25 + (k > 16 ? sin(t * 3) * .07 : 0); p.lx = .3; p.hz = k > 16 ? -.2 : 0; p.hy = k > 17 && k < 19.5 ? .75 : .1; p.hx = .1;
-        if (k > 17) stage.every("soft", 2, () => stage.float("heart", who, 3.7));
       }
     } else { // up again, and a wave to whoever is watching
       p[`${outer}z`] = s * (2.6 + sin(t * 9) * .3); p[`${inner}z`] = inZ * .2; p.hz = s * .12; p.look = .8; p.y = k < 22.2 ? abs(sin((k - 21.6) * 5.2)) * .35 : 0;
@@ -127,7 +126,7 @@ const CREW = [
   { name: "Skibze", skin: sSkibze, act: "sneak", side: -1, at: [70, 50], tall: [94.4, 57.4] },
   { name: "70z2", skin: s70z2, act: "sneak", side: 1, at: [73.6, 50.4], tall: [97.6, 57.4] },
   { name: "stupdity503", skin: sStup, act: "spin", at: [51, 45], tall: [80.9, 54.4] },
-  { name: "Vemoth", skin: sVemoth, act: "wave", slim: true, at: [57.6, 44.8], tall: [85.8, 54.4] },
+  { name: "Veamoth", skin: sVeamoth, act: "wave", slim: true, at: [57.6, 44.8], tall: [85.8, 54.4] },
   { name: "Ceeb_The_Rock", skin: sCeeb, act: "dance", at: [64.4, 44.4], tall: [92, 54.4] },
   { name: "XdodaXpng", skin: sXdoda, act: "flex", at: [75.2, 46.6], tall: [96, 54.2] },
   { name: "Cluft", skin: sCluft, act: "walk", at: [51.6, 40.6], to: 60.5, pace: 1.7, tall: [99.6, 55] },
@@ -140,11 +139,12 @@ const CREW = [
 ];
 const smooth = (v) => v * v * (3 - 2 * v); // 0 to 1, slow at both ends
 export const CREW_SKINS = CREW.map((c) => c.skin);
+export const skinOf = (name) => CREW.find((c) => c.name === name).skin;
 
 /* ---------- The model ---------- */
 
 // One part of a skin with its outer layer, hanging from the point it turns around.
-function part(w, h, d, base, over, grow, lift, bufferOf) {
+function part(w, h, d, base, over, grow, lift) {
   const pos = [], uv = [], lit = [], index = [];
   const box = ([u, v], g) => {
     const x = w / 2 + g, z = d / 2 + g, y1 = lift + g, y0 = lift - h - g;
@@ -161,7 +161,7 @@ function part(w, h, d, base, over, grow, lift, bufferOf) {
     side([[-x, y0, -z], [x, y0, -z], [x, y0, z], [-x, y0, z]], u + d + w, v, w, d, .5);
   };
   box(base, 0); box(over, grow);
-  return bufferOf({ pos, uv, lit, index });
+  return { pos, uv, lit, index };
 }
 
 // Players with three pixel arms leave the fourth column of the arm empty.
@@ -174,7 +174,7 @@ function isSlim(img) {
 }
 
 // SleepyyTeddy's skin with the eyes shut, for the nap.
-function closedEyes(img) {
+export function closedEyes(img) {
   const c = document.createElement("canvas");
   c.width = c.height = 64;
   const ctx = c.getContext("2d");
@@ -183,23 +183,45 @@ function closedEyes(img) {
   return c;
 }
 
-function body(img, { bufferOf, blockMaterial, pixelTexture }) {
-  const mat = blockMaterial(pixelTexture(img), { side: THREE.DoubleSide }), w = isSlim(img) ? 3 : 4;
-  const root = new THREE.Group(), torso = new THREE.Group();
-  const add = (to, x, y, ...box) => { const m = new THREE.Mesh(part(...box, bufferOf), mat); m.position.set(x, y, 0); to.add(m); return m; };
+// One person is one mesh: every corner knows which limb it belongs to, and the limbs' places go to the graphics
+// card together. That is one drawing call per person instead of one for each limb.
+const LIMBS = `attribute vec3 lit; attribute float limb; uniform mat4 limbs[6];
+  centroid varying vec2 vUv; varying vec3 vLit; varying vec3 vPos; varying float vFar;
+  void main() {
+    vUv = uv; vLit = lit;
+    vec4 w = limbs[int(limb + .5)] * vec4(position, 1.0); vPos = w.xyz;
+    vec4 v = viewMatrix * w; vFar = -v.z;
+    gl_Position = projectionMatrix * v;
+  }`;
+export function body(img, { bufferOf, blockMaterial, pixelTexture }) {
+  const mat = blockMaterial(pixelTexture(img), { side: THREE.DoubleSide, vertexShader: LIMBS }), w = isSlim(img) ? 3 : 4;
+  const root = new THREE.Group(), torso = new THREE.Group(), all = { pos: [], uv: [], lit: [], index: [] }, owner = [], limbs = [];
+  const add = (to, x, y, ...box) => {
+    const limb = new THREE.Group(), piece = part(...box), first = all.pos.length / 3;
+    for (const n of piece.index) all.index.push(n + first);
+    for (const key of ["pos", "uv", "lit"]) for (const v of piece[key]) all[key].push(v);
+    for (let i = 0; i < piece.pos.length / 3; i += 1) owner.push(limbs.length);
+    limb.position.set(x, y, 0); to.add(limb); limbs.push(limb);
+    return limb;
+  };
   torso.position.y = 12; // it leans from the hips
   add(torso, 0, 0, 8, 12, 4, [16, 16], [16, 32], .25, 12);
   const head = add(torso, 0, 12, 8, 8, 8, [0, 0], [32, 0], .5, 8);
   const r = add(torso, -4 - w / 2, 10, w, 12, 4, [40, 16], [40, 32], .25, 2), l = add(torso, 4 + w / 2, 10, w, 12, 4, [32, 48], [48, 48], .25, 2);
   const rl = add(root, -2, 12, 4, 12, 4, [0, 16], [0, 32], .24, 0), ll = add(root, 2, 12, 4, 12, 4, [16, 48], [0, 48], .24, 0);
-  root.add(torso);
+  const skin = new THREE.Mesh(bufferOf(all), mat);
+  skin.geometry.setAttribute("limb", new THREE.Float32BufferAttribute(owner, 1));
+  skin.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 16, 0), 30); // arms up and all
+  mat.uniforms.limbs = { value: limbs.map((limb) => limb.matrixWorld) };
+  skin.onBeforeRender = () => { mat.uniformsNeedUpdate = true; };
+  root.add(torso, skin);
   root.scale.setScalar(SCALE);
   return { root, torso, head, r, l, rl, ll, mat };
 }
 
-/* ---------- Names, hearts and sleep, all pixel drawings ---------- */
+/* ---------- Names, hearts and letters, all pixel drawings ---------- */
 
-function drawing(w, h, paint) {
+export function drawing(w, h, paint) {
   const c = document.createElement("canvas");
   c.width = w; c.height = h;
   paint(c.getContext("2d"));
@@ -207,7 +229,7 @@ function drawing(w, h, paint) {
   t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
   return t;
 }
-function nameTag(name) {
+export function nameTag(name) {
   const font = '32px "Mine", "Monocraft", monospace', probe = document.createElement("canvas").getContext("2d");
   probe.font = font;
   const w = Math.ceil(probe.measureText(name).width) + 16, h = 44;
@@ -217,16 +239,16 @@ function nameTag(name) {
   });
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false }));
   s.userData.shape = w / h;
-  s.renderOrder = 6; // above the hearts
+  s.renderOrder = 6; // above whatever floats up
   return s;
 }
-const pixels = (rows, ink) => drawing(rows[0].length * 8, rows.length * 8, (ctx) => rows.forEach((row, y) => [...row].forEach((c, x) => { if (ink[c]) { ctx.fillStyle = ink[c]; ctx.fillRect(x * 8, y * 8, 8, 8); } })));
-const HEART = [".kk...kk.", "krrk.krrk", "krwrkrrrk", "krrrrrrrk", ".krrrrrk.", "..krrrk..", "...krk...", "....k...."];
-const ZED = ["kkkkkkk", "kwwwwwk", "kkkkwwk", ".kkwwkk", "kkwwkk.", "kwwkkkk", "kwwwwwk", "kkkkkkk"];
+export const pixels = (rows, ink) => drawing(rows[0].length * 8, rows.length * 8, (ctx) => rows.forEach((row, y) => [...row].forEach((c, x) => { if (ink[c]) { ctx.fillStyle = ink[c]; ctx.fillRect(x * 8, y * 8, 8, 8); } })));
+export const HEART = [".kk...kk.", "krrk.krrk", "krwrkrrrk", "krrrrrrrk", ".krrrrrk.", "..krrrk..", "...krk...", "....k...."];
+export const ZED = ["kkkkkkk", "kwwwwwk", "kkkkwwk", ".kkwwkk", "kkwwkk.", "kwwkkkk", "kwwwwwk", "kkkkkkk"];
 
 /* ---------- Everyone together ---------- */
 
-const REST = { x: 0, y: 0, z: 0, yaw: 0, spin: 0, roll: 0, sway: 0, lean: 0, twist: 0, hx: 0, hy: 0, hz: 0, rx: 0, rz: -.06, lx: 0, lz: .06, rl: 0, ll: 0, look: 1 };
+export const REST = { x: 0, y: 0, z: 0, yaw: 0, spin: 0, roll: 0, sway: 0, lean: 0, twist: 0, hx: 0, hy: 0, hz: 0, rx: 0, rz: -.06, lx: 0, lz: .06, rl: 0, ll: 0, look: 1 };
 const SNOWY = [.75, .85, 1], GOLDEN = [1, .82, .4];
 
 export function createCrew({ scene, terrain, camera, sparks, images, tools }) {
@@ -248,11 +270,11 @@ export function createCrew({ scene, terrain, camera, sparks, images, tools }) {
   const eyes = [teddy.mat.uniforms.map.value, tools.pixelTexture(closedEyes(images[1]))];
 
   // Little things that float up and fade
-  const maps = { heart: pixels(HEART, { k: "#3a0610", r: "#ff2b3d", w: "#ffd9dc" }), z: pixels(ZED, { w: "#eef3ff", k: "#27346f" }) };
+  const maps = { z: pixels(ZED, { w: "#eef3ff", k: "#27346f" }) };
   const floats = Array.from({ length: 18 }, () => {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false }));
     s.visible = false; s.renderOrder = 5; group.add(s);
-    return { s, age: 9, kind: "heart", at: new THREE.Vector3(), r: 0 };
+    return { s, age: 9, kind: "z", at: new THREE.Vector3(), r: 0 };
   });
   const snowball = new THREE.Mesh(new THREE.BoxGeometry(.42, .42, .42), new THREE.MeshBasicMaterial({ color: "#f4f8ff" }));
   snowball.visible = false;
@@ -362,7 +384,6 @@ export function createCrew({ scene, terrain, camera, sparks, images, tools }) {
           } else if (!pals) { goal.rz = -2.5 + sin(t * 7 + w.phase) * .22; goal.lz = 2.5 - sin(t * 7 + w.phase) * .22; goal.roll = sin(t * 3.5 + w.phase) * .05; }
           if (sat) { goal.rl = goal.rl * (1 - sat) - 1.35 * sat; goal.ll = goal.ll * (1 - sat) - 1.35 * sat; }
           if (w.leap < 1 && leap === 1) sparks.burst(from.copy(w.pos).setY(w.floor + .2), 10, 4, SNOWY, .3, 12);
-          if (w === teddy && w.leap < .5 && leap >= .5) for (let i = 0; i < 5; i += 1) stage.float("heart", pair, 2.6 + Math.random() * 1.4);
         }
         w.busy = busy; w.leap = leap;
         if (!still) { const breath = sin(t * 1.7 + w.phase) * .035; goal.rz -= breath; goal.lz += breath; }

@@ -71,11 +71,13 @@ function noise3(x, y, z, s) {
 }
 
 export class Terrain {
-  constructor() {
+  /** change: last edits to the blocks, before the light is worked out. */
+  constructor(change) {
     this.blocks = new Uint8Array(SX * SY * SZ);
     this.sky = new Uint8Array(SX * SY * SZ);
     this.glow = new Uint8Array(SX * SY * SZ);
     this.generate();
+    change?.(this);
     this.light();
   }
   i(x, y, z) { return x + SX * (z + SZ * y); }
@@ -313,12 +315,11 @@ export class Terrain {
   }
 }
 
-// corner: x, y, z, u, v. a/b: the two axes lying in the face.
+// corner: x, y, z, u, v. a/b: the two axes lying in the face. The side facing away from the camera is never seen, so it is left out.
 const FACES = [
   { n: [0, 1, 0], a: 0, b: 2, u: 0, shade: 1, c: [[0, 1, 1, 0, 0], [1, 1, 1, 1, 0], [1, 1, 0, 1, 1], [0, 1, 0, 0, 1]] },
   { n: [0, -1, 0], a: 0, b: 2, u: 0, shade: .5, c: [[0, 0, 0, 0, 0], [1, 0, 0, 1, 0], [1, 0, 1, 1, 1], [0, 0, 1, 0, 1]] },
   { n: [0, 0, 1], a: 0, b: 1, u: 0, shade: .8, c: [[0, 0, 1, 0, 0], [1, 0, 1, 1, 0], [1, 1, 1, 1, 1], [0, 1, 1, 0, 1]] },
-  { n: [0, 0, -1], a: 0, b: 1, u: 0, shade: .8, c: [[1, 0, 0, 0, 0], [0, 0, 0, 1, 0], [0, 1, 0, 1, 1], [1, 1, 0, 0, 1]] },
   { n: [1, 0, 0], a: 2, b: 1, u: 2, shade: .6, c: [[1, 0, 1, 0, 0], [1, 0, 0, 1, 0], [1, 1, 0, 1, 1], [1, 1, 1, 0, 1]] },
   { n: [-1, 0, 0], a: 2, b: 1, u: 2, shade: .6, c: [[0, 0, 0, 0, 0], [0, 0, 1, 1, 0], [0, 1, 1, 1, 1], [0, 1, 0, 0, 1]] },
 ];

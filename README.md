@@ -35,7 +35,7 @@ Both pages ask search engines not to list them. To change that, remove the `robo
 | Players in the village | `site/mine/src/crew.js`, skins in `site/mine/src/tex/crew/` |
 | The /link walkthrough | `site/mine/scenes.js` |
 
-The 3D opening is bundled. After changing anything in `site/mine/src`:
+The 3D scenes (the opening, and the players acting out commands) are bundled. After changing anything in `site/mine/src`:
 
 ```sh
 npm install

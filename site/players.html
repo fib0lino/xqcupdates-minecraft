@@ -21,8 +21,10 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="mine/theme.css">
   <link rel="stylesheet" href="mine/players.css">
+  <link rel="modulepreload" href="mine/shared.bundle.js">
   <script src="discord-links.js" defer></script>
   <script src="mine/headings.js" defer></script>
+  <script type="module" src="mine/stage.bundle.js"></script>
   <script src="mine/commands.js" defer></script>
 </head>
 <body class="holiday-guide has-world guide">
@@ -57,51 +59,51 @@
     </section>
 
     <div class="shell topics">
-      <section class="topic" id="chests" aria-labelledby="chests-title" style="--view: 8% 88% / 300%">
+      <section class="topic" id="chests" data-you="XdodaXpng" data-friend="Cluft" aria-labelledby="chests-title" style="--view: 8% 88% / 300%">
         <header class="topic-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-chest.svg" width="32" height="32" alt=""><h2 id="chests-title">Lock your chests</h2><span>LWC Extended</span></header>
         <p class="topic-intro">Type the command, then right-click the chest.</p>
         <ul class="commands">
-          <li data-result="Now right-click your chest."><code>/cprivate</code><p>Lock a chest so only you can open it.</p></li>
-          <li data-result="Now right-click your chest."><code>/cmodify Felix</code><p>Let Felix open it too.</p></li>
-          <li data-result="Now right-click your chest."><code>/cmodify -Felix</code><p>Take back Felix’s access.</p></li>
-          <li data-result="Now right-click your chest."><code>/cremove</code><p>Remove your lock so anyone can open it.</p></li>
-          <li data-result="Now right-click the chest."><code>/cinfo</code><p>See who locked a chest.</p></li>
+          <li data-result="Right-click your chest."><code>/cprivate</code><p>Lock a chest so only you can open it.</p></li>
+          <li data-result="Right-click your chest."><code>/cmodify Cluft</code><p>Let Cluft open it too.</p></li>
+          <li data-result="Right-click your chest."><code>/cmodify -Cluft</code><p>Take back Cluft’s access.</p></li>
+          <li data-result="Right-click your chest."><code>/cremove</code><p>Remove your lock so anyone can open it.</p></li>
+          <li data-result="It belongs to XdodaXpng." data-who="Cluft"><code>/cinfo</code><p>See who locked a chest.</p></li>
         </ul>
         <p class="topic-more"><a href="https://github.com/pop4959/LWCX/wiki/Getting-Started">LWC Extended guide <span aria-hidden="true">↗</span></a></p>
       </section>
-      <section class="topic" id="travel" aria-labelledby="travel-title" style="--view: 96% 96% / 290%">
+      <section class="topic" id="travel" data-you="Drastic_MC" data-friend="KcinXavi" aria-labelledby="travel-title" style="--view: 96% 96% / 290%">
         <header class="topic-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-compass.svg" width="32" height="32" alt=""><h2 id="travel-title">Teleport and set a home</h2><span>EssentialsX</span></header>
         <p class="topic-intro">Nobody moves until the other player accepts.</p>
         <ul class="commands">
-          <li data-result="Felix has to accept."><code>/tpa Felix</code><p>Ask to teleport to Felix.</p></li>
-          <li data-result="Felix has to accept."><code>/tpahere Felix</code><p>Ask Felix to come to you.</p></li>
-          <li data-result="Here we go!" data-who="Felix"><code>/tpaccept</code><p>Accept a request somebody sent you.</p></li>
+          <li data-result="KcinXavi has to accept."><code>/tpa KcinXavi</code><p>Ask to teleport to KcinXavi.</p></li>
+          <li data-result="KcinXavi has to accept."><code>/tpahere KcinXavi</code><p>Ask KcinXavi to come to you.</p></li>
+          <li data-result="Here we go!" data-who="KcinXavi"><code>/tpaccept</code><p>Accept a request somebody sent you.</p></li>
           <li data-result="Never mind, staying here."><code>/tpacancel</code><p>Cancel a request you sent.</p></li>
           <li data-result="This is home now."><code>/sethome</code><p>Save the spot where you stand.</p></li>
           <li data-result="Home sweet home."><code>/home</code><p>Go back to that spot.</p></li>
           <li data-result="Back where you were."><code>/back</code><p>Return to where you were before your last teleport.</p></li>
         </ul>
       </section>
-      <section class="topic" id="calls" aria-labelledby="calls-title" style="--view: 50% 92% / 330%">
+      <section class="topic" id="calls" data-you="frangona" data-friend="SleepyyTeddy" aria-labelledby="calls-title" style="--view: 50% 92% / 330%">
         <header class="topic-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-phone.svg" width="32" height="32" alt=""><h2 id="calls-title">Call a friend</h2><span>Simple Phone Call</span></header>
         <p class="topic-intro">Talk from anywhere on the map. Both of you need Simple Voice Chat connected.</p>
         <ul class="commands">
-          <li data-result="Ringing..."><code>/call Felix</code><p>Call Felix.</p></li>
-          <li data-result="You can talk now." data-who="Felix"><code>/answer</code><p>Pick up.</p></li>
-          <li data-result="Maybe later." data-who="Felix"><code>/decline</code><p>Turn the call down.</p></li>
+          <li data-result="Ringing..."><code>/call SleepyyTeddy</code><p>Call SleepyyTeddy.</p></li>
+          <li data-result="You can talk now." data-who="SleepyyTeddy"><code>/answer</code><p>Pick up.</p></li>
+          <li data-result="Maybe later." data-who="SleepyyTeddy"><code>/decline</code><p>Turn the call down.</p></li>
           <li data-result="Bye!"><code>/hangup</code><p>Leave the call.</p></li>
-          <li data-result="Ringing..."><code>/simplephonecall:call Felix</code><p>Use this one if /call sends a teleport request.</p></li>
+          <li data-result="Ringing..."><code>/simplephonecall:<wbr>call SleepyyTeddy</code><p>Use this one if /call sends a teleport request.</p></li>
         </ul>
         <p class="topic-more"><a href="https://modrinth.com/plugin/simple-phone-call">Simple Phone Call guide <span aria-hidden="true">↗</span></a></p>
       </section>
-      <section class="topic" id="messages" aria-labelledby="messages-title" style="--view: 28% 94% / 300%">
+      <section class="topic" id="messages" data-you="Skibze" data-friend="70z2" aria-labelledby="messages-title" style="--view: 28% 94% / 300%">
         <header class="topic-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-chat.svg" width="32" height="32" alt=""><h2 id="messages-title">Send messages</h2><span>EssentialsX</span></header>
         <p class="topic-intro">Regular chat also shows up in <strong>#minecraft</strong> on Discord. These stay private.</p>
         <ul class="commands">
-          <li data-result="You to Felix: Meet at spawn" data-copy="/msg Felix "><code>/msg Felix Meet at spawn</code><p>Message Felix while they’re online.</p></li>
-          <li data-result="You to Felix: On my way" data-copy="/r "><code>/r On my way</code><p>Reply to the last message.</p></li>
-          <li data-result="Felix can read it any time." data-copy="/mail send Felix "><code>/mail send Felix I left supplies</code><p>Leave a message for later.</p></li>
-          <li data-result="You’ve got mail."><code>/mail read</code><p>Read the messages left for you.</p></li>
+          <li data-result="You to 70z2: Meet at spawn" data-copy="/msg 70z2 "><code>/msg 70z2 Meet at spawn</code><p>Message 70z2 while they’re online.</p></li>
+          <li data-result="You to Skibze: On my way" data-who="70z2" data-copy="/r "><code>/r On my way</code><p>Reply to the last message.</p></li>
+          <li data-result="70z2 can read it any time." data-copy="/mail send 70z2 "><code>/mail send 70z2 I left supplies</code><p>Leave a message for later.</p></li>
+          <li data-result="You’ve got mail." data-who="70z2"><code>/mail read</code><p>Read the messages left for you.</p></li>
         </ul>
       </section>
       <h2 class="topic-group" id="extras">Voice and extras</h2>
@@ -126,7 +128,7 @@
         </dl>
         <p class="topic-more"><a href="https://oddlama.github.io/vane/">vane feature guide <span aria-hidden="true">↗</span></a></p>
       </section>
-      <section class="topic is-small" id="records" aria-labelledby="records-title" style="--view: 70% 84% / 230%">
+      <section class="topic is-small" id="records" data-you="Ceeb_The_Rock" aria-labelledby="records-title" style="--view: 70% 84% / 230%">
         <header class="topic-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-disc.svg" width="32" height="32" alt=""><h2 id="records-title">Play your own music</h2><span>CustomDiscs</span></header>
         <p class="topic-intro">Put the disc in a jukebox. Nearby players with voice chat connected hear it.</p>
         <ul class="commands">
@@ -134,15 +136,13 @@
           <li data-result="All the disc commands, in chat."><code>/cd help</code><p>See every disc command.</p></li>
         </ul>
       </section>
-      <section class="topic is-small" id="emotes" aria-labelledby="emotes-title" style="--view: 40% 84% / 230%">
+      <section class="topic is-small" id="emotes" data-you="Veamoth" aria-labelledby="emotes-title" style="--view: 40% 84% / 230%">
         <header class="topic-title"><img src="https://cdn.fibo.lol/xqcupdates/media/assets/icon-star.svg" width="32" height="32" alt=""><h2 id="emotes-title">Sit and emote</h2><span>GSit and Emotecraft</span></header>
         <p class="topic-intro">Perks for boosters.</p>
         <ul class="commands">
           <li data-result="Ahh, much better."><code>/sit</code><p>Sit down where you stand.</p></li>
+          <li data-result="Pick an emote!" data-who="stupdity503" data-key><kbd>B</kbd><p>Open the emote wheel, if you have the Emotecraft mod.</p></li>
         </ul>
-        <dl class="facts">
-          <div><dt><kbd>B</kbd></dt><dd>Open the emote wheel, if you have the Emotecraft mod.</dd></div>
-        </dl>
         <p class="topic-more"><a href="https://docs.zigythebird.com/emotecraft/gettingstarted/using/">Emotecraft controls <span aria-hidden="true">↗</span></a></p>
       </section>
       </div>
