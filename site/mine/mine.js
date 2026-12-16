@@ -563,7 +563,7 @@
       if (!reduce.matches) dust(target, 1, true);
     }
     if (!canHarvest(name, state.tier)) {
-      const need = BLOCKS[name][3];
+      const need = BLOCKS[name][2];
       say(need > 3 ? "Bedrock. This is as deep as it goes." : `You need ${need === 2 ? "an iron" : "a stone"} pickaxe for this`);
       return;
     }
@@ -581,7 +581,7 @@
     if (key(x, y) === hintCell) hint.hidden = true;
     refresh(x, y);
 
-    const [, , , , drop, min, max, xpMin, xpMax] = BLOCKS[name];
+    const [, , , drop, min, max, xpMin, xpMax] = BLOCKS[name];
     const cx = (x + .5) * B, cy = (y + .5) * B;
     if (drop === "present") openPresent(cx, cy);
     else if (drop) spawnDrop(drop, min + Math.floor(Math.random() * (max - min + 1)), cx, cy);
@@ -593,7 +593,6 @@
       for (const [selector, id] of PLACES) {
         const hit = [...document.querySelectorAll(selector)].some((el) => inside(docRect(el), cx, cy));
         if (!hit) continue;
-        if (id === "hear" && !state.done.includes(id)) [392, 523, 659].forEach((f, i) => tone(f, i * .16, .5, .09));
         earn(id);
       }
     }
@@ -748,7 +747,7 @@
       const drop = drops[i];
       if (moveDrop(drop, dt)) {
         drops.splice(i, 1);
-        if (drop.xp) { state.xp += drop.xp; tone(900 + Math.random() * 500, 0, .14, .04); drawHud(); save(); }
+        if (drop.xp) { state.xp += drop.xp; drawHud(); save(); }
         else collect(drop.id, drop.count);
         continue;
       }
@@ -796,13 +795,13 @@
     earn,
     /** Seconds to break with the current pickaxe, or 0 when it is too weak. */
     seconds(name) {
-      if (!canHarvest(name, state.tier)) { say(`You need ${BLOCKS[name][3] === 2 ? "an iron" : BLOCKS[name][3] > 3 ? "more than" : "a stone"} pickaxe for this`); return 0; }
+      if (!canHarvest(name, state.tier)) { say(`You need ${BLOCKS[name][2] === 2 ? "an iron" : BLOCKS[name][2] > 3 ? "more than" : "a stone"} pickaxe for this`); return 0; }
       return breakSeconds(name, state.tier);
     },
     hit(name, x, y, size) { if (!reduce.matches) dust(spot(x, y, name, size), 3, true); requestDraw(); },
     broke(name, x, y, size) {
       dust(spot(x, y, name, size), reduce.matches ? 6 : 40, false);
-      const [, , , , drop, min, max, xpMin, xpMax] = BLOCKS[name];
+      const [, , , drop, min, max, xpMin, xpMax] = BLOCKS[name];
       const cx = x + scrollX, cy = y + scrollY;
       if (drop === "present") openPresent(cx, cy);
       else if (drop) spawnDrop(drop, min + Math.floor(Math.random() * (max - min + 1)), cx, cy);

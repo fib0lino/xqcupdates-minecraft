@@ -2,27 +2,27 @@
    A cell is (x, y, d): column, row, and how deep you have dug (d = 0 is the page itself). */
 (() => {
   const BLOCKS = {
-    // name: [sprite index, hardness, sound, min pickaxe tier, drop, drop min, drop max, xp min, xp max, label]
-    snow: [0, 0.2, "snow", 0, "snowball", 1, 4, 0, 0],
-    snowgrass: [1, 0.6, "snow", 0, "dirt", 1, 1, 0, 0],
-    dirt: [2, 0.5, "dirt", 0, "dirt", 1, 1, 0, 0],
-    stone: [3, 1.5, "stone", 0, "cobble", 1, 1, 0, 0],
-    deepslate: [5, 3, "stone", 0, "cobbled_deepslate", 1, 1, 0, 0],
-    bedrock: [6, -1, "stone", 9, null, 0, 0, 0, 0],
-    ice: [8, 0.5, "snow", 0, null, 0, 0, 0, 0],
-    coal: [9, 3, "stone", 0, "coal", 1, 1, 0, 2],
-    iron: [10, 3, "stone", 1, "raw_iron", 1, 1, 0, 0],
-    gold: [11, 3, "stone", 2, "raw_gold", 1, 1, 0, 0],
-    redstone: [12, 3, "stone", 2, "redstone", 4, 5, 1, 5],
-    lapis: [13, 3, "stone", 1, "lapis", 4, 9, 2, 5],
-    emerald: [14, 3, "stone", 2, "emerald", 1, 1, 3, 7],
-    diamond: [15, 3, "stone", 2, "diamond", 1, 1, 3, 7],
-    present: [23, 0.8, "snow", 0, "present", 1, 1, 1, 4],
-    lights: [24, 0.2, "snow", 0, null, 0, 0, 0, 1],
-    wood: [25, 2, "wood", 0, null, 0, 0, 0, 0],
-    leaves: [26, 0.2, "dirt", 0, null, 0, 0, 0, 0],
-    amethyst: [3, 1.5, "stone", 0, null, 0, 0, 0, 0],
-    page: [-1, 0.5, "dirt", 0, null, 0, 0, 0, 0],
+    // name: [sprite index, hardness, min pickaxe tier, drop, drop min, drop max, xp min, xp max]
+    snow: [0, 0.2, 0, "snowball", 1, 4, 0, 0],
+    snowgrass: [1, 0.6, 0, "dirt", 1, 1, 0, 0],
+    dirt: [2, 0.5, 0, "dirt", 1, 1, 0, 0],
+    stone: [3, 1.5, 0, "cobble", 1, 1, 0, 0],
+    deepslate: [5, 3, 0, "cobbled_deepslate", 1, 1, 0, 0],
+    bedrock: [6, -1, 9, null, 0, 0, 0, 0],
+    ice: [8, 0.5, 0, null, 0, 0, 0, 0],
+    coal: [9, 3, 0, "coal", 1, 1, 0, 2],
+    iron: [10, 3, 1, "raw_iron", 1, 1, 0, 0],
+    gold: [11, 3, 2, "raw_gold", 1, 1, 0, 0],
+    redstone: [12, 3, 2, "redstone", 4, 5, 1, 5],
+    lapis: [13, 3, 1, "lapis", 4, 9, 2, 5],
+    emerald: [14, 3, 2, "emerald", 1, 1, 3, 7],
+    diamond: [15, 3, 2, "diamond", 1, 1, 3, 7],
+    present: [23, 0.8, 0, "present", 1, 1, 1, 4],
+    lights: [24, 0.2, 0, null, 0, 0, 0, 1],
+    wood: [25, 2, 0, null, 0, 0, 0, 0],
+    leaves: [26, 0.2, 0, null, 0, 0, 0, 0],
+    amethyst: [3, 1.5, 0, null, 0, 0, 0, 0],
+    page: [-1, 0.5, 0, null, 0, 0, 0, 0],
   };
   const ORES = ["coal", "iron", "gold", "redstone", "lapis", "emerald", "diamond"];
   for (const ore of ORES) {
@@ -128,9 +128,7 @@
     return Math.min(MAX_SECONDS, Math.max(1, ticks) / 20);
   }
 
-  const canHarvest = (name, tier) => tier >= BLOCKS[name][3];
+  const canHarvest = (name, tier) => tier >= BLOCKS[name][2];
 
-  const api = { BLOCKS, TIERS, MAX_DEPTH, World, hash, breakSeconds, canHarvest };
-  if (typeof module !== "undefined") module.exports = api;
-  else window.MineWorld = api;
+  window.MineWorld = { BLOCKS, TIERS, MAX_DEPTH, World, hash, breakSeconds, canHarvest };
 })();

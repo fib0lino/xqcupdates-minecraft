@@ -50,11 +50,11 @@
 @media (max-width: 360px) { .has-world .site-header a.mc-btn { padding-inline: 3px; } }
 
 /* ---------- Opening ---------- */
-.hero-world { position: relative; height: 420vh; background: #0b1030 url("https://cdn.fibo.lol/xqcupdates/media/mine/opening-3.webp") 72% 0 / auto max(100vh, 62.5vw) no-repeat; user-select: none; }
+.hero-world { position: relative; height: 420vh; background: #0b1030 url("https://cdn.fibo.lol/xqcupdates/media/mine/opening-4.webp") 72% 0 / auto max(100vh, 62.5vw) no-repeat; user-select: none; }
 .hero-view { position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .hero-view canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
 .is-ready .hero-view canvas { opacity: 1; }
-.no-3d.hero-world { height: 100vh; background-image: url("https://cdn.fibo.lol/xqcupdates/media/mine/opening-wall.webp"); }
+.no-3d.hero-world { height: 100vh; background-image: url("https://cdn.fibo.lol/xqcupdates/media/mine/opening-wall-2.webp"); }
 .hero-menu { opacity: clamp(0, calc(1 - var(--p, 0) * 7), 1); }
 .hero-world h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* A player's name, the way the game floats it over their head */
@@ -62,6 +62,7 @@
 .hero-chat { position: absolute; bottom: 96px; left: 0; display: grid; justify-items: start; pointer-events: none; }
 .hero-chat p { max-width: min(480px, 90vw); margin: 0; padding: 4px 10px 5px 8px; overflow: hidden; background: #00000080; color: #ff5; font: 400 16px/1.15 var(--pixel), system-ui, sans-serif; text-overflow: ellipsis; text-shadow: 2px 2px #3f3f15; white-space: nowrap; transition: opacity .7s; }
 .hero-chat .is-out { opacity: 0; }
+@media (max-aspect-ratio: 1/1) { .hero-chat { bottom: 150px; } } /* clear of the button */
 .hero-menu { position: absolute; inset: auto 0 clamp(18px, 4.5vh, 46px); display: grid; justify-items: center; gap: 12px; padding: 60px 5% 0; background: linear-gradient(#05081800, #050818b0); }
 .hero-menu .mc-btn { min-width: min(300px, 80vw); }
 .is-under .hero-menu { visibility: hidden; }
@@ -164,11 +165,8 @@
 
 /* ---------- The game HUD, with its real sprites ---------- */
 .has-world .mine-hud { font: 16px/1 var(--pixel); }
-.has-world .mine-controls button, .has-world .mine-depth { min-height: 34px; padding: 3px 9px 5px; border: 6px solid; border-image: url("https://cdn.fibo.lol/xqcupdates/media/mine/vanilla/button.png") 3 fill / 6px; background: none; box-shadow: none; image-rendering: pixelated; text-shadow: 2px 2px #3f3f3f; }
-.has-world .mine-controls button:hover { border-image-source: url("https://cdn.fibo.lol/xqcupdates/media/mine/vanilla/button_highlighted.png"); background: none; }
-.has-world .mine-controls button[aria-pressed="true"] { color: #8dff6a; background: none; }
-.has-world .mine-controls button[aria-pressed="false"] { border-image-source: url("https://cdn.fibo.lol/xqcupdates/media/mine/vanilla/button_disabled.png"); color: #a0a0a0; }
-.has-world .mine-depth { border: 0; background: #000a; padding: 8px 10px; }
+.has-world .mine-controls button[aria-pressed="true"] { color: #b5f5a0; }
+.has-world .mine-controls button[aria-pressed="false"] { color: #b5b5b5; }
 .has-world .mine-item { background-image: url("https://cdn.fibo.lol/xqcupdates/media/mine/vanilla/items.png"); }
 .has-world .mine-item.mine-block { background: url("https://cdn.fibo.lol/xqcupdates/media/mine/vanilla/blocks.png") calc(var(--i, 0) * -24px) 0 / 648px 24px no-repeat; width: 24px; height: 24px; }
 .has-world .mine-slots { width: 364px; height: 44px; padding: 2px; border: 0; background: url("https://cdn.fibo.lol/xqcupdates/media/mine/vanilla/hotbar.png") 0 0 / 364px 44px; image-rendering: pixelated; }
@@ -181,8 +179,7 @@
 .has-world .mine-toast { width: 320px; height: 64px; border: 0; border-radius: 0; background: url("https://cdn.fibo.lol/xqcupdates/media/mine/vanilla/advancement.png") 0 0 / 320px 64px; box-shadow: none; image-rendering: pixelated; }
 .has-world .mine-hint { display: none; }
 
-.has-world .mine-controls > :first-child { order: 1; } /* so it stays put when the others open above it */
-.has-world .mine-depth { order: 2; }
+.has-world .mine-controls > :is(:first-child, .mine-depth) { order: -1; } /* they stay put when the others open beside them */
 /* Only the Mining switch and the depth stay out; the rest opens on hover or keyboard focus. */
 .has-world .mine-controls:not(:hover, :focus-within) > :not(:first-child, .mine-depth, [data-act="back"]) { position: absolute; opacity: 0; pointer-events: none; }
 @media (max-width: 740px), (hover: none) { .has-world .mine-controls { display: none; } }

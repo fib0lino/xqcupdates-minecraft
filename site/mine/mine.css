@@ -54,21 +54,19 @@ body.holiday-guide { position: relative; background-color: #3a3a3c; }
 .mine-item { display: inline-block; flex: none; width: 32px; height: 32px; background: url("https://cdn.fibo.lol/xqcupdates/media/mine/vanilla/items.png") calc(var(--i, 0) * -32px) 0 / 480px 32px no-repeat; image-rendering: pixelated; }
 .mine-item.mine-block { width: 26px; height: 26px; background: url("https://cdn.fibo.lol/xqcupdates/media/mine/vanilla/blocks.png") calc(var(--i, 0) * -26px) 0 / 650px 26px no-repeat; }
 
-.mine-controls { position: fixed; z-index: 5; bottom: 14px; left: 14px; display: grid; gap: 5px; justify-items: start; }
+.mine-controls { position: fixed; z-index: 5; bottom: 10px; left: 10px; display: flex; gap: 4px; font-size: .72rem; opacity: .6; transition: opacity .15s; }
+.mine-controls:is(:hover, :focus-within) { opacity: 1; }
 .mine-controls button, .mine-depth {
-  display: inline-flex; align-items: center; gap: .4rem; min-height: 30px; padding: .3rem .6rem;
-  border: 2px solid #000; background: #6f6f6f; box-shadow: inset 2px 2px #ffffff55, inset -2px -2px #0005;
-  color: #fff; font: inherit; text-shadow: 1px 1px #0009;
+  display: inline-flex; align-items: center; gap: .35rem; min-height: 24px; padding: .2rem .5rem;
+  border: 0; background: #000a; color: #fff; font: inherit; text-shadow: 1px 1px #0009; white-space: nowrap;
 }
 .mine-controls button { cursor: pointer; }
-.mine-controls button:hover { background: #7d88bf; }
-.mine-controls button[aria-pressed="true"] { background: #4c7a33; }
-.mine-controls button[aria-pressed="true"]:hover { background: #5b913e; }
+.mine-controls button:hover { background: #4a5488; }
 .mine-controls button[aria-pressed="false"] { text-decoration: line-through; }
 .mine-controls button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
 .mine-controls button[hidden] { display: none; }
-.mine-controls .mine-item { width: 20px; height: 20px; background-size: 300px 20px; background-position-x: calc(var(--i, 0) * -20px); }
-.mine-depth { background: #000a; box-shadow: none; font-variant-numeric: tabular-nums; }
+.mine-controls .mine-item { width: 16px; height: 16px; background-size: 240px 16px; background-position-x: calc(var(--i, 0) * -16px); }
+.mine-depth { font-variant-numeric: tabular-nums; }
 
 .mine-bar { position: fixed; z-index: 3; bottom: 8px; left: 50%; display: grid; justify-items: center; pointer-events: none; translate: -50% 0; }
 .mine-bar[hidden] { display: none; }
@@ -95,7 +93,7 @@ body.holiday-guide { position: relative; background-color: #3a3a3c; }
 @keyframes mine-toast { from { transform: translateX(100%); } }
 
 .mine-bag {
-  inset: auto auto 14px 190px; width: min(360px, 80vw); max-height: 70vh; margin: 0; padding: 1rem; overflow: auto;
+  inset: auto auto 42px 10px; width: min(360px, 80vw); max-height: 70vh; margin: 0; padding: 1rem; overflow: auto;
   border: 3px solid #000; background: #c6c6c6; box-shadow: inset 3px 3px #fff, inset -3px -3px #555; color: #3f3f3f;
 }
 .mine-bag h2 { margin: 0 0 .5rem; font: inherit; font-size: .95rem; }

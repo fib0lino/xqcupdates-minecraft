@@ -8,7 +8,7 @@ import moonURL from "./tex/moon.png";
 import cloudsURL from "./tex/clouds.png";
 import crackURL from "./tex/crack.png";
 import { blockMaterial, bufferOf, fixed, haloTexture, halosOf, image, pixelTexture, skyOf, Sparks, uniforms } from "./kit.js";
-import { createCrew, CREW_SKINS } from "./crew.js";
+import { createCrew, CREW_NAMES } from "./crew.js";
 
 const B = 48, FOV = 45, TAN = Math.tan(FOV / 2 * Math.PI / 180);
 const CX = 16, CY = 8;
@@ -129,7 +129,7 @@ const GOLD = [1, .82, .4], SNOW = [.75, .85, 1], AQUA = [.35, .9, 1];
 
 async function mount(section) {
   const canvas = section.querySelector("canvas");
-  const [atlas, moonImg, cloudImg, crackImg, ...skins] = await Promise.all([atlasURL, moonURL, cloudsURL, crackURL, ...CREW_SKINS].map(image));
+  const [atlas, moonImg, cloudImg, crackImg] = await Promise.all([atlasURL, moonURL, cloudsURL, crackURL].map(image));
   await Promise.race([document.fonts.load('32px "Mine"'), new Promise((done) => setTimeout(done, 1500))]).catch(() => {}); // for the name tags
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
@@ -213,22 +213,23 @@ async function mount(section) {
 
   /* Everyone hangs on the tree as an ornament. Scrolling plays four phases that run into each other:
      they sway, drop to the snow, drift around you on the way down, and settle into the cliff. */
-  const ROWS = [1, 2, 3, 4, 5, 6, 7, 7, 8], floor = terrain.treeBase + 1;
+  const ROWS = [1, 2, 4, 5, 6, 7, 7, 8, 8], floor = terrain.treeBase + 1;
   const roster = window.MINE_PEOPLE || { from: "", list: [] };
   const order = roster.list.map((p) => [Math.random(), p]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
   const capGeo = new THREE.BoxGeometry(.24, .15, .24), capMat = new THREE.ShaderMaterial({ // the gold top an ornament hangs from
     vertexShader: "varying vec3 n; void main() { n = normal; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }",
     fragmentShader: "varying vec3 n; void main() { gl_FragColor = vec4(vec3(1.0, .80, .30) * (n.y > .5 ? 1.0 : n.z > .5 ? .92 : .6), 1.0); }",
   });
-  const wall = order.map(([file, name], i) => {
+  const wall = order.map(([file, name, player], i) => {
     const mat = ornamentMaterial(i / order.length), mesh = new THREE.Mesh(ball, mat);
     mesh.visible = false;
     scene.add(mesh);
-    const who = { name, mesh, mat, home: null, r: [0, 1, 2, 3].map(() => Math.random()), born: Infinity, focus: 0, stage: 0, last: new THREE.Vector3(), i, away: 0, slot: null };
+    const who = { name, player, mesh, mat, home: null, r: [0, 1, 2, 3].map(() => Math.random()), born: Infinity, focus: 0, stage: 0, last: new THREE.Vector3(), i, away: 0, slot: null };
     mesh.userData.who = who;
     const img = new Image();
     img.crossOrigin = "anonymous";
     const show = (source) => {
+      who.photo = source;
       const t = new THREE.Texture(source);
       t.anisotropy = 8; t.needsUpdate = true;
       mat.uniforms.map.value = t;
@@ -358,6 +359,13 @@ async function mount(section) {
     setTimeout(() => line.classList.add("is-out"), 4200);
     setTimeout(() => line.remove(), 5000);
   }
+  // Breaking someone's ornament lets them in: the village is empty until then. The ornament grows back.
+  function letIn(who) {
+    greet(who.player);
+    crew.join(who.player, who.photo).catch((error) => console.warn(`${who.player} could not join:`, error));
+    who.away = 3.5;
+    who.mat.uniforms.crack.value = 0;
+  }
   // Places on the cliff for everyone who fits, each on whole blocks.
   function findSlots(left) {
     const cols = Math.floor(W / B), rows = Math.floor(H / B), used = new Set();
@@ -378,7 +386,7 @@ async function mount(section) {
     }
   }
 
-  const crew = createCrew({ scene, terrain, camera, sparks, images: skins, tools: { bufferOf, blockMaterial, pixelTexture } });
+  const crew = createCrew({ scene, terrain, camera, sparks, tools: { image, bufferOf, blockMaterial, pixelTexture } });
   let poked = null, cheered = null;
 
   // Selection outline and cracks
@@ -489,12 +497,7 @@ async function mount(section) {
     if (progress < 1) return;
     game.broke(hit.name, ...onScreen(hit));
     progress = 0; pause = .3; broken += 1;
-    if (hit.who) { // breaking someone's block lets them in, and the block grows back
-      greet(hit.who.name);
-      hit.who.away = 3.5;
-      hit.who.mat.uniforms.crack.value = 0;
-      return;
-    }
+    if (hit.who) { letIn(hit.who); return; }
     if (hit.model) {
       hit.model.cells.delete(`${hit.x},${hit.y},${hit.z}`);
       hit.model.mesh.geometry.dispose();
@@ -528,6 +531,15 @@ async function mount(section) {
     if (poked && event.button === 0 && !overUI(event)) { cheered = poked; return; }
     if (event.pointerType !== "mouse" || event.button !== 0 || overUI(event) || !window.MineGame?.on()) return;
     held = true; progress = 0; pause = 0; beat = 0;
+  });
+  section.addEventListener("click", (event) => { // without a mouse there is no mining: a tap breaks an ornament
+    if (!event.pointerType || event.pointerType === "mouse" || overUI(event)) return;
+    const r = canvas.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2((event.clientX - r.left) / W * 2 - 1, 1 - (event.clientY - r.top) / H * 2), camera);
+    const who = ray.intersectObjects(wall.filter((w) => w.mesh.visible).map((w) => w.mesh), false)[0]?.object.userData.who;
+    if (!who) return;
+    if (!reduce.matches) sparks.burst(who.mesh.position, 16, 5, GOLD, .3, 10);
+    letIn(who);
   });
   section.addEventListener("mousedown", (event) => { if (!overUI(event)) event.preventDefault(); });
   for (const type of ["pointerup", "pointercancel", "blur"]) addEventListener(type, () => { held = false; progress = 0; });
@@ -635,7 +647,8 @@ async function mount(section) {
     return url;
   };
   const where = (w) => [(w.ndc.x + 1) / 2 * W, (1 - w.ndc.y) / 2 * H];
-  return { get broken() { return broken; }, get quality() { return quality; }, still, wall: () => wall.map((w) => ({ name: w.name, up: w.mesh.visible, at: w.ndc && where(w) })) };
+  const everyone = () => Promise.all(CREW_NAMES.map((name) => crew.join(name))); // for those pictures too
+  return { everyone, get broken() { return broken; }, get quality() { return quality; }, still, wall: () => wall.map((w) => ({ name: w.name, up: w.mesh.visible, at: w.ndc && where(w) })) };
 }
 
 const section = document.querySelector("[data-hero-world]");

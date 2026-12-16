@@ -32,7 +32,8 @@ Both pages ask search engines not to list them. To change that, remove the `robo
 | Join and setup page | `site/index.html` |
 | Player commands | `site/players.html` |
 | People on the tree | `site/mine/people.js` |
-| Players in the village | `site/mine/src/crew.js`, skins in `site/mine/src/tex/crew/` |
+| Players with their own skin | `site/mine/src/crew.js`, skins in `site/mine/src/tex/crew/` |
+| Everyone else in the village | `site/mine/src/guests.js` |
 | The /link walkthrough | `site/mine/scenes.js` |
 
 The 3D scenes (the opening, and the players acting out commands) are bundled. After changing anything in `site/mine/src`:

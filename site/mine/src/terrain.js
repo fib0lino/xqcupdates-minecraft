@@ -2,8 +2,7 @@
    Pure data: blocks, Minecraft-style light, and mesh building. No three.js here. */
 
 export const SX = 132, SY = 90, SZ = 60;
-export const GROUND = 46; // grass level in front
-export const FRONT = SZ - 1;
+const GROUND = 46; // grass level in front
 // The big Christmas tree: where it stands, and how wide it is k blocks above the snow.
 export const TREE = { x: 88, z: 38, tall: 27 };
 export const treeRadius = (k) => k < 3 || k > TREE.tall ? 0 : (TREE.tall - k) * .46 + ((TREE.tall - k) % 5) * .45 + 1;

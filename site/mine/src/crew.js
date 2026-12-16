@@ -1,13 +1,12 @@
 /* The crew: real players of the server in their own skins, each with something to do in the village.
    Pose angles follow the game: a negative x rotation swings an arm or a leg forwards. */
 import * as THREE from "three";
-import s70z2 from "./tex/crew/70z2.png";
+import { plainSkin, spot } from "./guests.js";
 import s8xR from "./tex/crew/8xR.png";
-import sAinz from "./tex/crew/Ainz0666.png";
 import sBadrinio from "./tex/crew/Badrinio.png";
-import sCeeb from "./tex/crew/Ceeb_The_Rock.png";
 import sCluft from "./tex/crew/Cluft.png";
 import sDrastic from "./tex/crew/Drastic_MC.png";
+import sFibo from "./tex/crew/Fibolino.png";
 import sFrangona from "./tex/crew/Frangona.png";
 import sHog from "./tex/crew/HogSqueezer1ST.png";
 import sKcin from "./tex/crew/KcinXavi.png";
@@ -23,6 +22,7 @@ const TAU = Math.PI * 2, { sin, cos, abs, max, min } = Math;
 const clamp = (v, a = 0, b = 1) => min(b, max(a, v));
 export const SCALE = 1.8 * .9375 / 16; // blocks per skin pixel; the game uses .9375 / 16
 export const TALL = 32 * SCALE;
+const FALL = .6, HIGH = 9; // a player who joins drops in: seconds, and from how many blocks up
 const LEAP = 1.05, DIP = .22, CHEER = 1.5; // seconds: in the air, bending the knees before, celebrating after
 const CYCLE = 24, APART = 1.0; // the best friends' loop, and how far each stands from their middle
 
@@ -39,6 +39,9 @@ export const ACTS = {
     p.rx = -1.5 + sin(b) * .9; p.lx = -1.5 - sin(b) * .9; p.rz = .25; p.lz = -.25;
     p.rl = max(0, sin(b)) * -.45; p.ll = max(0, -sin(b)) * -.45;
   },
+  idle(p, t) { p.hz = sin(t * .7) * .05; p.roll = sin(t * .5) * .015; p.hy = sin(t * .31) * .2; },
+  crossed(p, t) { p.rx = p.lx = -.95; p.rz = .85; p.lz = -.85; p.hx = -.06; p.roll = sin(t * .5) * .015; p.hy = sin(t * .31) * .25; },
+  sit(p, t) { p.y = -10 * SCALE; p.rl = -1.45; p.ll = -1.5; p.rx = p.lx = -.35; p.hz = sin(t * .9) * .05; p.hy = sin(t * .31) * .2; },
   flex(p, t) { // shows off one arm, then the other, then both
     const k = t % 8, up = 2.15 + sin(t * 12) * .05;
     p.rz = k < 2.4 || k > 4.8 ? -up : -.25; p.lz = k > 2.4 ? up : .25;
@@ -50,20 +53,11 @@ export const ACTS = {
       p.roll = sin(t * 6) * .12 * (5.6 - k) / 2.2; p.hz = sin(t * 6 + 1) * .3 * (5.6 - k) / 2.2; p.rz = -.5; p.lz = .5; p.look = 0;
     } else if (k < 7) cheer(p, t);
   },
-  sneak(p, t, who) { // the oldest hello in the game: crouching at each other very fast
-    const k = t % 6.4, mine = who.side < 0 ? k < 2.6 : k > 2.2 && k < 5;
-    p.yaw = who.side < 0 ? 1 : -1; p.look = .25;
-    if (mine && sin(t * 15) > 0) { p.y = -.12; p.lean = .5; p.hx = -.4; p.rx = .25; p.lx = .25; } else if (k > 5.2) cheer(p, t);
-  },
   stargaze(p, t, who) { // sitting on the roof, feet dangling
     p.y = -10 * SCALE; p.look = 0;
     p.rl = -1.35 + sin(t * 2.2 + who.phase) * .22; p.ll = -1.35 - sin(t * 2.2 + who.phase) * .22;
     p.hx = -.38 + sin(t * .5 + who.phase) * .12; p.hy = sin(t * .37 + who.phase) * .4; p.lean = -.12; p.rx = .35; p.lx = .35; p.rz = -.2; p.lz = .2;
     if ((t + who.phase * 3) % 11 < 2.6) { p.rx = -2.3; p.rz = -.2; p.hy = 0; } // look, that one
-  },
-  golem(p, t) { // a stone giant, offering a flower
-    const k = t % 10;
-    if (k < 5) { p.rx = -1.45; p.hx = .12; p.look = .4; } else if (k < 7.5) { p.rx = -1.2 - abs(sin(t * 7)) * 1.2; p.lx = -1.2 - abs(cos(t * 7)) * 1.2; p.y = abs(sin(t * 7)) * .12; }
   },
   walk(p, t, who) {
     const { from, to, pace } = who, trip = abs(to - from) / pace, rest = 2.4, k = (t + who.phase) % ((trip + rest) * 2), back = k > trip + rest, u = back ? k - trip - rest : k;
@@ -107,7 +101,7 @@ export const ACTS = {
       p[`${outer}x`] = -.55;
       if (teddy) {
         p.lean = asleep ? .04 + sin(t * 1.5) * .02 : 0; p.roll = asleep ? .13 : 0; p.hz = asleep ? .5 : sin(t * 2) * .1; p.hx = asleep ? .3 : 0; p.rx = -.5; p.lx = -.6;
-        if (asleep) stage.every("z", 1.1, () => stage.float("z", who, 3.5));
+        if (asleep) stage.every("z", 1.1, () => stage.float(who, 3.5));
       } else { // an arm around a sleepy friend, and a soft pat now and then
         p.lz = 1.25 + (k > 16 ? sin(t * 3) * .07 : 0); p.lx = .3; p.hz = k > 16 ? -.2 : 0; p.hy = k > 17 && k < 19.5 ? .75 : .1; p.hx = .1;
       }
@@ -117,28 +111,27 @@ export const ACTS = {
   },
 };
 
-/* Where they stand, as [x, z]: on a wide window beside the tree, on a tall one in front of it. */
+/* Players with a skin of their own. Their names match the third column of people.js.
+   Where they stand, as [x, z]: on a wide window beside the tree, on a tall one in front of it. */
 const CREW = [
   { name: "frangona", skin: sFrangona, act: "friends", side: -1, at: [64.6, 50.4], tall: [89, 57.6], turn: .42 },
   { name: "SleepyyTeddy", skin: sTeddy, act: "friends", side: 1, at: [64.6, 50.4], tall: [89, 57.6], turn: .42 },
   { name: "Drastic_MC", skin: sDrastic, act: "throws", side: -1, at: [53.4, 50.2], tall: [78.4, 57.4] },
   { name: "KcinXavi", skin: sKcin, act: "throws", side: 1, at: [58.9, 50.2], tall: [83.4, 57.4] },
-  { name: "Skibze", skin: sSkibze, act: "sneak", side: -1, at: [70, 50], tall: [94.4, 57.4] },
-  { name: "70z2", skin: s70z2, act: "sneak", side: 1, at: [73.6, 50.4], tall: [97.6, 57.4] },
+  { name: "Skibze", skin: sSkibze, act: "wave", at: [70, 50], tall: [94.4, 57.4] },
   { name: "stupdity503", skin: sStup, act: "spin", at: [51, 45], tall: [80.9, 54.4] },
-  { name: "Veamoth", skin: sVeamoth, act: "wave", slim: true, at: [57.6, 44.8], tall: [85.8, 54.4] },
-  { name: "Ceeb_The_Rock", skin: sCeeb, act: "dance", at: [64.4, 44.4], tall: [92, 54.4] },
+  { name: "Veamoth", skin: sVeamoth, act: "wave", at: [57.6, 44.8], tall: [85.8, 54.4] },
+  { name: "Fibolino", skin: sFibo, act: "dance", at: [64.4, 44.4], tall: [92, 54.4] },
   { name: "XdodaX", skin: sXdoda, act: "flex", at: [75.2, 46.6], tall: [96, 54.2] },
   { name: "Cluft", skin: sCluft, act: "walk", at: [51.6, 40.6], to: 60.5, pace: 1.7, tall: [99.6, 55] },
   { name: "HogSqueezer1ST", skin: sHog, act: "walk", at: [67.4, 39.8], to: 73.6, pace: 1.5, tall: [89, 54] },
   { name: "RetakeEden", skin: sEden, act: "stargaze", at: [64.5, 31.4], roof: true, tall: [100.4, 57.6] },
   { name: "8xR", skin: s8xR, act: "stargaze", at: [45.5, 43.4], roof: true, tall: [77.6, 55] },
-  { name: "Ainz0666", skin: sAinz, act: "golem", at: [102.2, 51.2], tall: [102.4, 54.4] },
   { name: "Badrinio", skin: sBadrinio, act: "wave", at: [63.4, 34.4], tall: [75.6, 57.2] },
   { name: "Zaynom", skin: sZaynom, act: "wave", at: [99.2, 52.6], tall: [75, 54.2] },
 ];
 const smooth = (v) => v * v * (3 - 2 * v); // 0 to 1, slow at both ends
-export const CREW_SKINS = CREW.map((c) => c.skin);
+export const CREW_NAMES = CREW.map((c) => c.name);
 export const skinOf = (name) => CREW.find((c) => c.name === name).skin;
 
 /* ---------- The model ---------- */
@@ -251,7 +244,8 @@ export const ZED = ["kkkkkkk", "kwwwwwk", "kkkkwwk", ".kkwwkk", "kkwwkk.", "kwwk
 export const REST = { x: 0, y: 0, z: 0, yaw: 0, spin: 0, roll: 0, sway: 0, lean: 0, twist: 0, hx: 0, hy: 0, hz: 0, rx: 0, rz: -.06, lx: 0, lz: .06, rl: 0, ll: 0, look: 1 };
 const SNOWY = [.75, .85, 1], GOLDEN = [1, .82, .4];
 
-export function createCrew({ scene, terrain, camera, sparks, images, tools }) {
+/** The village starts empty: people only come in through join(). */
+export function createCrew({ scene, terrain, camera, sparks, tools }) {
   const group = new THREE.Group();
   scene.add(group);
   const shade = drawing(64, 64, (ctx) => {
@@ -260,38 +254,36 @@ export function createCrew({ scene, terrain, camera, sparks, images, tools }) {
     ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
   });
   const shadeGeo = new THREE.PlaneGeometry(2.5, 2.1).rotateX(-Math.PI / 2);
-  const people = CREW.map((c, i) => {
-    const model = body(images[i], tools), tag = nameTag(c.name), shadow = new THREE.Mesh(shadeGeo, new THREE.MeshBasicMaterial({ map: shade, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  const people = [], pair = { pos: new THREE.Vector3() }, asked = new Set();
+  function create(c, img) {
+    const i = people.length, model = body(img, tools), tag = nameTag(c.name), shadow = new THREE.Mesh(shadeGeo, new THREE.MeshBasicMaterial({ map: shade, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
     group.add(model.root, tag, shadow);
-    return { ...c, ...model, tag, shadow, phase: c.side ? 0 : i * 1.37, pose: { ...REST }, hy: 0, hx: 0, floor: null, cell: "", glad: 0, box: new THREE.Box3(), pos: new THREE.Vector3(), seen: "", from: 0, lift: 0, tagAt: null, paused: 0 };
-  });
-  const [frangona, teddy] = people, pair = { pos: new THREE.Vector3(), tall: 0 };
-  frangona.pair = teddy.pair = pair;
-  const eyes = [teddy.mat.uniforms.map.value, tools.pixelTexture(closedEyes(images[1]))];
+    return { ...c, ...model, tag, shadow, phase: c.side ? 0 : i * 1.37, pose: { ...REST }, hy: 0, hx: 0, floor: null, cell: "", glad: 2.2, box: new THREE.Box3(), pos: new THREE.Vector3(), lift: 0, tagAt: null, paused: 0, age: 0, pair, eyes: c.name === "SleepyyTeddy" ? [model.mat.uniforms.map.value, tools.pixelTexture(closedEyes(img))] : null };
+  }
 
-  // Little things that float up and fade
-  const maps = { z: pixels(ZED, { w: "#eef3ff", k: "#27346f" }) };
+  // The letters of a nap, floating up and fading
+  const zed = pixels(ZED, { w: "#eef3ff", k: "#27346f" });
   const floats = Array.from({ length: 18 }, () => {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false }));
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: zed, transparent: true, depthWrite: false }));
     s.visible = false; s.renderOrder = 5; group.add(s);
-    return { s, age: 9, kind: "z", at: new THREE.Vector3(), r: 0 };
+    return { s, age: 9, at: new THREE.Vector3(), r: 0 };
   });
   const snowball = new THREE.Mesh(new THREE.BoxGeometry(.42, .42, .42), new THREE.MeshBasicMaterial({ color: "#f4f8ff" }));
   snowball.visible = false;
   group.add(snowball);
-  const throwers = people.filter((p) => p.act === "throws"), from = new THREE.Vector3(), to = new THREE.Vector3();
+  const partner = (w) => people.find((x) => x !== w && x.act === w.act); // of a pair: two friends, two throwers
+  const from = new THREE.Vector3(), to = new THREE.Vector3();
   const timers = {};
   const thrown = { by: null, hit: false, start: new THREE.Vector3() };
   let now = 0, flew = false;
   const stage = {
     once(who, key) { if (timers[who.name] === key) return false; timers[who.name] = key; return true; },
     every(key, gap, run) { if (now - (timers[key] ?? -9) < gap) return; timers[key] = now; run(); },
-    float(kind, who, up) {
+    float(who, up) {
       const f = floats.find((x) => x.age > 2.2);
       if (!f) return;
-      f.kind = kind; f.age = 0; f.r = Math.random();
-      f.at.set(who.pos.x + (kind === "z" ? .5 : (Math.random() - .5) * 1.5), who.pos.y + up, who.pos.z + .7);
-      f.s.material.map = maps[kind]; f.s.material.needsUpdate = true;
+      f.age = 0; f.r = Math.random();
+      f.at.set(who.pos.x + .5, who.pos.y + up, who.pos.z + .7);
     },
     clap() { sparks.burst(from.copy(pair.pos).setY(pair.pos.y + 3.1), 10, 4, GOLDEN, .3, 0); },
     /** u below 0: in the hand. 0 to 1: in the air, from that hand to the other player. */
@@ -305,7 +297,7 @@ export function createCrew({ scene, terrain, camera, sparks, images, tools }) {
         return;
       }
       if (thrown.by !== who.name || thrown.hit) return;
-      const other = throwers.find((x) => x.name !== who.name);
+      const other = partner(people.find((x) => x.name === who.name));
       to.copy(other.pos).y += TALL * .66; to.x += other.side * -.5;
       if (u >= 1) { thrown.hit = true; sparks.burst(to, 12, 4, SNOWY, .3, 10); return; }
       snowball.position.lerpVectors(thrown.start, to, u); snowball.position.y += sin(u * Math.PI) * .9;
@@ -313,26 +305,39 @@ export function createCrew({ scene, terrain, camera, sparks, images, tools }) {
     },
   };
 
-  let tall = false, begun = false, party = null;
+  let tall = false, guests = 0, party = null;
   const height = (who, x, z) => {
     const X = Math.floor(x), Z = Math.floor(z), cell = `${X},${Z}`;
     if (who.cell !== cell) { who.cell = cell; who.ground = (who.roof && !tall ? terrain.top(X, Z) : terrain.ground(X, Z)) + 1; }
     return who.ground;
   };
   const goal = {}, eye = new THREE.Vector3();
+  function stand(w) {
+    const [x, z] = tall ? w.tall : w.at;
+    w.x = x; w.z = z; w.cell = ""; w.floor = null;
+    w.from = tall ? x - .6 : x; w.goal = tall ? x + .6 : w.to;
+    w.delay = .8 * clamp((x - (tall ? 75 : 45)) / (tall ? 28 : 58)); // left to right, like a wave
+    w.face = w.turn !== undefined && !tall ? w.turn : clamp(Math.atan2((tall ? 89 : 80) - x, 41), -.5, .5);
+  }
 
   return {
     group, people,
     /** Wide or tall window: they stand somewhere else. */
     arrange(isTall) {
       tall = isTall;
-      for (const w of people) {
-        const [x, z] = tall ? w.tall : w.at;
-        w.x = x; w.z = z; w.cell = ""; w.floor = null;
-        w.from = tall ? x - .6 : x; w.goal = tall ? x + .6 : w.to;
-        w.delay = .8 * clamp((x - (tall ? 75 : 45)) / (tall ? 28 : 58)); // left to right, like a wave
-        w.face = w.turn !== undefined && !tall ? w.turn : clamp(Math.atan2((tall ? 89 : 80) - x, 41), -.5, .5);
-      }
+      people.forEach(stand);
+    },
+    /** Loads a player and drops them into the village. Who is already there cheers. */
+    async join(name, photo) {
+      const c = CREW.find((x) => x.name === name) || { name, guest: true, ...spot(guests) }, here = people.find((x) => x.name === name);
+      if (here) { here.glad = 1.5; return; }
+      if (asked.has(name)) return;
+      asked.add(name);
+      if (c.guest) guests += 1;
+      const w = create(c, c.guest ? plainSkin(name, photo) : await tools.image(c.skin));
+      stand(w);
+      people.push(w);
+      people.sort((a, b) => Boolean(a.guest) - Boolean(b.guest) || CREW_NAMES.indexOf(a.name) - CREW_NAMES.indexOf(b.name)); // names step over each other in this order
     },
     /** Blocks were mined: whoever stood on them comes down. */
     settle() { for (const w of people) w.cell = ""; },
@@ -347,35 +352,40 @@ export function createCrew({ scene, terrain, camera, sparks, images, tools }) {
       }
       return best;
     },
-    update(dt, t, { scroll = 0, still, lookAt, poked, cheered, px, view }) {
+    update(dt, t, { scroll = 0, still: calm, lookAt, poked, cheered, px, view }) {
       now = t; flew = false;
       if (party !== null) party += dt;
       if (party === null ? scroll > .006 : scroll < .003 && party > 4) party = party === null ? 0 : null; // once per trip down
-      if (!begun) still = begun = true; // start in the pose, not on the way to it
-      const ease = still ? 1 : 1 - Math.exp(-dt * 11);
       for (const w of people) {
+        const still = calm || w.age === 0, ease = still ? 1 : 1 - Math.exp(-dt * 11); // start in the pose, not on the way to it
+        const fall = calm ? 1 : clamp(w.age / FALL), landed = fall === 1 && !w.landed;
+        w.age += dt;
         Object.assign(goal, REST);
         goal.at = undefined; goal.closed = false;
-        const act = ACTS[tall && w.act === "stargaze" ? "wave" : w.act];
+        const alone = /^(throws|friends)$/.test(w.act) && !(w.landed && partner(w)?.landed), pals = w.act === "friends" && !alone; // it takes two
+        if (pals) pair.since ??= t - 5; // the first thing the friends do together is the high five
+        const doing = tall && w.tallAct || w.act, seated = (w.roof && !tall) || doing === "sit";
+        const act = ACTS[alone || (tall && doing === "stargaze") ? "wave" : doing];
         if (w.act === "walk" && w.busy) w.paused += dt; // a walk waits until the jumping is over
-        act(goal, w.side ? t : t + w.phase - w.paused, { ...w, to: w.goal, phase: w.side ? 0 : w.phase, pair, pos: w.pos }, stageFor(w));
-        if (w === teddy) w.mat.uniforms.map.value = eyes[goal.closed ? 1 : 0];
+        act(goal, pals ? t - pair.since : w.side ? t : t + w.phase - w.paused, { ...w, to: w.goal, phase: w.side ? 0 : w.phase, pair, pos: w.pos }, stage);
+        if (alone && w.act === "friends") goal.x = w.side * APART; // leaves room for the other one
+        if (w.eyes) w.mat.uniforms.map.value = w.eyes[goal.closed ? 1 : 0];
         w.glad = cheered === w ? 1.5 : max(0, w.glad - dt);
-        if (!w.side || w.act !== "friends") { // the two friends are not to be interrupted
-          if (w.glad > 0) { goal.lean = goal.hx = 0; if (!w.roof || tall) { cheer(goal, t); goal.yaw = 0; } else wave(goal, t); goal.look = 1; } else if (poked === w && w.act !== "walk") { if (!w.roof || tall) goal.yaw = goal.y = goal.lean = goal.spin = 0; wave(goal, t); goal.look = 1; }
+        if (!pals) { // the two friends are not to be interrupted
+          if (w.glad > 0) { goal.lean = goal.hx = 0; if (!seated) { cheer(goal, t); goal.yaw = 0; } else wave(goal, t); goal.look = 1; } else if (poked === w && w.act !== "walk") { if (!seated) goal.yaw = goal.y = goal.lean = goal.spin = 0; wave(goal, t); goal.look = 1; }
         }
         // Scrolling down sets off one jump that runs through the crowd. It plays in its own time:
         // tied to the scroll position it would freeze in mid-air between two turns of the wheel.
-        const since = still || party === null ? -1 : party - w.delay, leap = clamp((since - DIP) / LEAP), air = sin(leap * Math.PI), pals = w.act === "friends";
+        const since = still || party === null ? -1 : party - w.delay, leap = clamp((since - DIP) / LEAP), air = sin(leap * Math.PI);
         const busy = since > 0 && since < DIP + LEAP + (pals ? .25 : CHEER);
         if (busy) {
           const { at } = goal;
           Object.assign(goal, REST, { at, closed: false, look: leap > 0 && leap < 1 ? 0 : .6 });
-          const sat = w.roof && !tall ? 1 - min(1, air * 1.1) : 0; // from sitting to standing and back, within the jump
+          const sat = seated ? 1 - min(1, air * 1.1) : 0; // from sitting to standing and back, within the jump
           goal.y = -10 * SCALE * sat;
           if (pals) { goal.x = w.side * APART; goal.hz = w.side * .16; }
           if (leap === 0) { // bend the knees
-            if (!w.roof) { goal.y = -.14; goal.lean = .22; goal.hx = -.15; }
+            if (!seated) { goal.y = -.14; goal.lean = .22; goal.hx = -.15; }
             goal.rx = goal.lx = .45;
           } else if (leap < 1) {
             if (pals) { goal[w.side < 0 ? "lz" : "rz"] = -w.side * 2.3; goal[w.side < 0 ? "rz" : "lz"] = w.side * 2.4; } // hand in hand, so no spinning
@@ -393,12 +403,13 @@ export function createCrew({ scene, terrain, camera, sparks, images, tools }) {
           else if (k === "y" || /^(rl|ll)$/.test(k)) q[k] += (goal[k] - q[k]) * (still ? 1 : 1 - Math.exp(-dt * 20));
           else q[k] += (goal[k] - q[k]) * ease;
         }
-        const hop = air * (pals ? 1.9 : 1.6 + (w.phase % 1) * .5);
+        const hop = air * (pals ? 1.9 : 1.6 + (w.phase % 1) * .5) + HIGH * (1 - fall * fall);
         // Stand them in the world
         const c = cos(w.face), s = sin(w.face), x = (goal.at ?? w.x) + q.x * c + q.z * s, z = w.z - q.x * s + q.z * c;
         const h = height(w, x, z);
         w.floor = w.floor === null || still ? h : w.floor + (h - w.floor) * (1 - Math.exp(-dt * 10));
         w.pos.set(x, w.floor + q.y + hop, z);
+        if (landed) { w.landed = true; if (!calm) sparks.burst(from.copy(w.pos).setY(w.floor + .2), 16, 5, SNOWY, .3, 12); }
         w.root.position.copy(w.pos);
         w.root.rotation.set(0, w.face + q.yaw + q.spin, q.roll + q.sway, "YXZ");
         w.torso.rotation.set(q.lean, q.twist, 0);
@@ -427,29 +438,30 @@ export function createCrew({ scene, terrain, camera, sparks, images, tools }) {
       const placed = [];
       for (const w of people) {
         const a = w.tagAt;
-        w.tag.visible = !tall || w.act === "friends" || w === poked; // no room for every name on a phone
+        w.tag.visible = !tall || w.act === "friends" || w === poked || w.age < 5; // no room for every name on a phone
         if (!w.tag.visible) continue;
         let up = 0;
         for (let again = true, n = 0; again && n < 8; n += 1) {
           again = false;
           for (const b of placed) if (abs(a.X - b.X) < a.half + b.half + 3 && abs(a.Y + up - b.Y) < (a.pxH + b.pxH) / 2 + 1) { up = b.Y + (a.pxH + b.pxH) / 2 + 1.5 - a.Y; again = true; }
         }
+        if (w.guest && w !== poked && w.age > 5 && up > a.pxH * 1.3) { w.tag.visible = false; continue; } // in a crowd: their name shows when pointed at
         placed.push({ ...a, Y: a.Y + up });
-        w.lift += (up - w.lift) * ease;
+        w.lift += (up - w.lift) * (calm ? 1 : 1 - Math.exp(-dt * 11));
         w.tag.position.set(a.x, a.y + w.lift * a.unit, a.z);
       }
-      pair.pos.copy(frangona.pos).add(teddy.pos).multiplyScalar(.5);
-      snowball.visible = flew && !still;
+      const friends = people.filter((w) => w.act === "friends");
+      if (friends.length === 2) pair.pos.copy(friends[0].pos).add(friends[1].pos).multiplyScalar(.5);
+      snowball.visible = flew && !calm;
       for (const f of floats) {
         f.age += dt;
-        f.s.visible = !still && f.age < 2.2;
+        f.s.visible = !calm && f.age < 2.2;
         if (!f.s.visible) continue;
-        const k = f.age / 2.2, size = (f.kind === "z" ? .55 + k * .4 : .62) * min(1, f.age * 6);
-        f.s.position.set(f.at.x + sin(f.age * 3 + f.r * 6) * .18 + (f.kind === "z" ? k * .9 : 0), f.at.y + k * 2, f.at.z);
-        f.s.scale.set(f.kind === "z" ? size * 7 / 8 : size * 9 / 8, size, 1);
+        const k = f.age / 2.2, size = (.55 + k * .4) * min(1, f.age * 6);
+        f.s.position.set(f.at.x + sin(f.age * 3 + f.r * 6) * .18 + k * .9, f.at.y + k * 2, f.at.z);
+        f.s.scale.set(size * 7 / 8, size, 1);
         f.s.material.opacity = min(1, (1 - k) * 2.2);
       }
     },
   };
-  function stageFor() { return stage; }
 }

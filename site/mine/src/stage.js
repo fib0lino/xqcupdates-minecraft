@@ -63,7 +63,7 @@ const TRAVEL = (p, home = false, s = null) => {
   if (home) s.prop("bed", -3.3, -1.5);
 };
 const CALL = (p) => { Object.assign(p.frangona, { x: -2.9, yaw: .35 }); Object.assign(p.SleepyyTeddy, { x: 2.9, yaw: -.35 }); };
-const MAIL = (p) => { Object.assign(p.Skibze, { x: -2.9, yaw: .6 }); Object.assign(p["70z2"], { x: 2.9, yaw: -.6 }); };
+const MAIL = (p) => { Object.assign(p.Skibze, { x: -2.9, yaw: .6 }); Object.assign(p.Badrinio, { x: 2.9, yaw: -.6 }); };
 const letter = (s, u, from, to) => { // a letter thrown across, and caught
   const k = clamp((u - .45) / .95);
   if (u > .2 && k < 1) s.item("letter", from + (to - from) * k, 2.3 + sin(k * PI) * 1.9, .7, k * PI * 4);
@@ -79,13 +79,12 @@ const CALLING = (p, u, t, s) => {
   if (u >= 1.7) { y.hy = sin(t * 5) * .5; y.y = u < 2.1 ? sin((u - 1.7) / .4 * PI) * .5 : 0; y.lx = -.2; y.rx = -1.2; y.hx = .25; y.look = 0; }
 };
 const BAND = (p, s) => {
-  Object.assign(p.Ceeb_The_Rock, { x: -2.2, z: .4, yaw: .6 }); Object.assign(p["8xR"], { x: 1.5, z: .7, yaw: -.2 });
-  Object.assign(p.Zaynom, { x: 3.5, z: -.5, yaw: -.3 }); Object.assign(p.Badrinio, { x: -4.5, z: -.8, yaw: .3 });
+  Object.assign(p.Zaynom, { x: -2.4, z: .4, yaw: .6 }); Object.assign(p["8xR"], { x: 1.9, z: .6, yaw: -.2 });
   s.prop("jukebox", -.4, -.1);
 };
 const LOUNGE = (p) => {
-  Object.assign(p.Veamoth, { x: -1, z: .7 }); Object.assign(p.RetakeEden, { x: 1.2, z: .5 });
-  Object.assign(p.stupdity503, { x: -3.3, z: -.3, yaw: .2 }); Object.assign(p.Ainz0666, { x: 3.5, z: -.4, yaw: -.2 });
+  Object.assign(p.Veamoth, { x: 0, z: .7 }); Object.assign(p.RetakeEden, { x: 2.6, z: .1, yaw: -.15 });
+  Object.assign(p.stupdity503, { x: -2.6, z: .1, yaw: .15 });
 };
 
 const SETS = {
@@ -246,20 +245,20 @@ const SETS = {
     },
   },
   messages: {
-    at: [101, 54.6], cast: ["Skibze", "70z2"],
+    at: [101, 54.6], cast: ["Skibze", "Badrinio"],
     scenes: {
       "/msg"(p, u, t, s) {
         MAIL(p);
-        const me = p.Skibze, pal = p["70z2"];
+        const me = p.Skibze, pal = p.Badrinio;
         if (u < 0) return move.type(me, t);
         if (u < .45) me.rx = -2.6; else if (u < .8) me.rx = -1.1;
         if (during(u, .9, 1.4)) pal.rx = pal.lx = -2.2;
-        if (letter(s, u, -2.3, 2.5)) { s.hold("70z2", "letter"); move.read(pal, t); }
+        if (letter(s, u, -2.3, 2.5)) { s.hold("Badrinio", "letter"); move.read(pal, t); }
         if (u > 2.5) { move.cheer(pal, t); move.wave(me, t); }
       },
       "/r"(p, u, t, s) {
         MAIL(p);
-        const me = p["70z2"], pal = p.Skibze;
+        const me = p.Badrinio, pal = p.Skibze;
         if (u < 0) return move.type(me, t);
         if (u < .45) me.rx = -2.6; else if (u < .8) me.rx = -1.1;
         if (during(u, .9, 1.4)) pal.rx = pal.lx = -2.2;
@@ -269,7 +268,7 @@ const SETS = {
       "/mail send"(p, u, t, s) { // the friend is offline, so it goes in the box
         MAIL(p);
         const me = p.Skibze;
-        p["70z2"].show = 0;
+        p.Badrinio.show = 0;
         me.x = -1.9; move.face(me, 0, .8);
         s.prop("mailbox", .4, 0);
         if (u < 0) return move.type(me, t);
@@ -281,49 +280,49 @@ const SETS = {
       },
       "/mail read"(p, u, t, s) {
         MAIL(p);
-        const me = p["70z2"];
+        const me = p.Badrinio;
         p.Skibze.show = 0;
         me.x = 2.4; move.face(me, 0, .8);
         s.prop("mailbox", .4, 0);
         s.flag(1 - ramp(u, .5, .25));
         if (u < 0) { move.type(me, t); s.icon("bang", .4, 4 + abs(sin(t * 4)) * .15, 0, .9); return; }
         if (u < .7) move.reach(me);
-        if (u > .7) { s.hold("70z2", "letter"); me.yaw = -.2; move.read(me, t); }
+        if (u > .7) { s.hold("Badrinio", "letter"); me.yaw = -.2; move.read(me, t); }
         if (u > 2.2) { me.hx = -.1; s.every("h", .5, () => s.float("heart", me.x, 3.8)); me.y = abs(sin(t * 5)) * .35; }
       },
     },
   },
   records: {
-    at: [37, 54], cast: ["Ceeb_The_Rock", "8xR", "Zaynom", "Badrinio"],
+    at: [37, 54], cast: ["Zaynom", "8xR"],
     scenes: {
       "/cd createsc"(p, u, t, s) { // the disc goes in, and everybody dances
         BAND(p, s);
-        const dj = p.Ceeb_The_Rock;
-        if (u < .8) s.hold("Ceeb_The_Rock", "disc");
+        const dj = p.Zaynom;
+        if (u < .8) s.hold("Zaynom", "disc");
         if (u < 0) { move.type(dj, t); return; }
         if (u < .8) { dj.rx = -1.5; dj.yaw = .9; }
         if (during(u, .5, 1)) s.item("disc", -1.2 + ramp(u, .5, .5) * .8, 2.6 - ramp(u, .7, .3) * .9, .3, t * 8);
         if (u > 1) {
           s.every("n", .32, () => s.float("note", -.4 + (Math.random() - .5) * 1.4, 2.2));
-          for (const [i, name] of ["Ceeb_The_Rock", "8xR", "Zaynom", "Badrinio"].entries()) move.dance(p[name], t + i * .6);
+          for (const [i, name] of ["Zaynom", "8xR"].entries()) move.dance(p[name], t + i * .6);
         }
       },
       "/cd help"(p, u, t, s) {
         BAND(p, s);
-        const dj = p.Ceeb_The_Rock;
-        s.hold("Ceeb_The_Rock", "disc");
+        const dj = p.Zaynom;
+        s.hold("Zaynom", "disc");
         if (u < 0) return move.type(dj, t);
-        if (u < 1.5) { dj.rx = -1.2; dj.hz = .25; dj.hx = .2; dj.lx = -2.7; dj.lz = -.3 + sin(t * 10) * .08; s.over("Ceeb_The_Rock", "question"); } else { move.nod(dj, t); dj.rx = -1.4; s.over("Ceeb_The_Rock", "bulb"); }
+        if (u < 1.5) { dj.rx = -1.2; dj.hz = .25; dj.hx = .2; dj.lx = -2.7; dj.lz = -.3 + sin(t * 10) * .08; s.over("Zaynom", "question"); } else { move.nod(dj, t); dj.rx = -1.4; s.over("Zaynom", "bulb"); }
       },
     },
   },
   emotes: {
-    at: [53.5, 52.5], cast: ["Veamoth", "RetakeEden", "stupdity503", "Ainz0666"],
+    at: [53.5, 52.5], cast: ["Veamoth", "RetakeEden", "stupdity503"],
     scenes: {
       "/sit"(p, u, t, s) { // one sits, and it catches on
         LOUNGE(p);
         if (u < 0) return move.type(p.Veamoth, t);
-        ["Veamoth", "RetakeEden", "stupdity503", "Ainz0666"].forEach((name, i) => {
+        ["Veamoth", "RetakeEden", "stupdity503"].forEach((name, i) => {
           const from = .15 + i * .5;
           if (u > from) { move.sit(p[name], t + i); s.once(name, u, from + .15, () => s.sparkle(p[name].x, .3, "snow")); }
         });
@@ -334,7 +333,6 @@ const SETS = {
         if (u < 0) return;
         ACTS.spin(p.stupdity503, u % 4.6);
         if (u > .4) move.dance(p.Veamoth, t);
-        if (u > .7) ACTS.flex(p.Ainz0666, t);
         if (u > 1) move.cheer(p.RetakeEden, t);
       },
     },
