@@ -1,4 +1,4 @@
-/* Who hangs on the tree: [photo in avatars/, name]. */
+/* Who hangs on the tree: [photo, name]. The photos are hosted at the address in "from". */
 window.MINE_PEOPLE = {
   from: "https://cdn.fibo.lol/xqcupdates/avatars/",
   list: [

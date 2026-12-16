@@ -2,34 +2,49 @@
 
 The website of the xQcUpdates Christmas Minecraft server: how to join, how to link a Discord account, and a guide to the player commands.
 
-Live at <https://fibo.lol/xqcupdates/>.
+Plain HTML, CSS and JavaScript. Everything that gets published is in `site/`.
 
-## Layout
+## Run it
 
-| Folder | Contents |
+```sh
+npm start    # http://127.0.0.1:8124, needs Python 3
+```
+
+## Publish it
+
+On Cloudflare, with your own account:
+
+```sh
+npx wrangler login
+npm run deploy
+```
+
+It goes live on a `workers.dev` address. For your own domain, add the `routes` line shown in `wrangler.jsonc`.
+
+Any other static host works too: upload the contents of `site/`, without `site/mine/src`.
+
+Two things to set for the new address, in both `site/index.html` and `site/players.html`:
+
+- `og:image` has to be a full address, such as `https://your-domain/assets/share-card.jpg`, or Discord shows no picture.
+- Both pages ask search engines not to list them. Remove the `robots` line to change that.
+
+## Change it
+
+| What | Where |
 | --- | --- |
-| `site/` | The pages. Plain HTML, CSS and JavaScript |
-| `site/mine/src/` | The 3D opening scene (three.js), bundled into `site/mine/hero.bundle.js` |
-| `avatars/` | Profile pictures shown on the tree |
-| `deploy/` | Build and publishing to Cloudflare |
+| Join and setup page | `site/index.html` |
+| Player commands | `site/players.html` |
+| People on the tree | `site/mine/people.js` |
+| Players in the village | `site/mine/src/crew.js`, skins in `site/mine/src/tex/crew/` |
+| The /link walkthrough | `site/mine/scenes.js` |
 
-## Working on it
+The 3D opening is bundled. After changing anything in `site/mine/src`:
 
 ```sh
 npm install
-npm start        # http://127.0.0.1:8124
-npm run build    # after changing anything in site/mine/src
+npm run build
 ```
 
-The players in the village, with their skins and animations, are in `site/mine/src/crew.js`. The people on the tree are in `site/mine/people.js`. The player commands are written in `site/players.html`; `site/mine/chat.js` turns them into the chat bar.
-
-## Publishing
-
-```sh
-npm run deploy         # files and pages
-npm run deploy:files   # files only; the live pages do not change
-```
-
-Pages go to `fibo.lol/xqcupdates`, everything else to `cdn.fibo.lol/xqcupdates`. Each version of the files gets its own folder there, so browsers can cache them for a year.
+The photos on the tree load from `cdn.fibo.lol`, the address at the top of `people.js`. Everything else is in this repository.
 
 See [CREDITS.md](CREDITS.md) for third-party work.

@@ -1,9 +1,0 @@
-{
-  // Only this path: the rest of cdn.fibo.lol belongs to something else and must keep working.
-  "name": "xqcupdates-cdn",
-  "compatibility_date": "2026-12-08",
-  "workers_dev": false,
-  "preview_urls": false,
-  "assets": { "directory": "./cdn" },
-  "routes": [{ "pattern": "cdn.fibo.lol/xqcupdates/*", "zone_name": "fibo.lol" }]
-}

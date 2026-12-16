@@ -17,8 +17,6 @@ Each license is next to its font.
 
 - Monocraft, Copyright (c) 2022 Idrees Hassan, SIL OFL 1.1
 - Reddit Sans, Copyright (c) 2020-2023 Reddit, Inc., SIL OFL 1.1
-- Gelasio, SIL OFL 1.1
-- Yellowtail, Apache 2.0
 
 ## Images
 

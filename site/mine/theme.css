@@ -69,7 +69,7 @@
 .big-heading { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; gap: 1rem 3rem; margin-bottom: 2.2rem; }
 .has-world .big-heading h2 { position: relative; color: #fff; font: 400 clamp(40px, 6.6vw, 88px)/.95 var(--pixel); letter-spacing: 0; text-shadow: .07em .07em #22232b; }
 .big-heading h2 span { display: block; }
-.big-heading h2 em { display: block; margin: -.16em 0 0 .9em; color: #ffd98a; font: 400 1.12em/1 "Yellowtail", cursive; text-shadow: 0 3px 0 #8a4a20, 0 5px 16px #000a; rotate: -4deg; }
+.big-heading h2 em { display: block; margin: -.16em 0 0 .9em; color: #ffd98a; font: 400 .6em/1 var(--pixel); text-shadow: 0 3px 0 #8a4a20, 0 5px 16px #000a; rotate: -4deg; }
 .has-world .big-heading :is(p, div) { margin: 0; color: #eceef4; font-size: 1.06rem; text-shadow: 0 1px 3px #000; }
 .has-world .big-heading p + p { margin-top: .7rem; }
 .has-world main > .shell a:not(.mc-btn) { color: #ffe08a; text-decoration-color: #ffe08a88; }

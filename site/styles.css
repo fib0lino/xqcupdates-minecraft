@@ -2,19 +2,6 @@
    Order: fonts, tokens, base, header, hero, shared sections, packs, setup
    steps, mic tip, footer. */
 
-@font-face {
-  font-family: "Yellowtail";
-  src: url("assets/yellowtail.woff2") format("woff2");
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Gelasio";
-  src: url("assets/gelasio-700.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
-
 /* ---------- Tokens ---------- */
 
 :root {
@@ -32,7 +19,6 @@
   --snow-soft: #e0e8de;
   --night: #0a0c13;
 
-  --display: "Gelasio", Georgia, "Times New Roman", serif;
   --sans: "Segoe UI", system-ui, sans-serif;
   --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
   --radius: .45rem;
@@ -65,7 +51,6 @@ body {
 ::selection { background: var(--berry); color: #fff; }
 h1, h2, h3 { margin: 0; text-wrap: balance; }
 p { text-wrap: pretty; }
-h1, h2 { font-family: var(--display); }
 h1 {
   color: var(--parchment);
   font-size: clamp(2.7rem, 5.1vw, 4.45rem);
@@ -183,7 +168,6 @@ nav a[aria-current="page"] { color: var(--accent); text-decoration: underline; t
 /* ---------- Hero ---------- */
 .hero-motion { background: url("assets/holiday-hero-poster.webp") center / cover no-repeat; }
 .hero-motion-video { display: block; width: 100%; height: 100%; object-fit: cover; }
-.version { font-family: var(--mono); }
 
 /* ---------- Shared sections ---------- */
 
@@ -227,7 +211,7 @@ nav a[aria-current="page"] { color: var(--accent); text-decoration: underline; t
 
 .step-body { display: flex; flex: 1; flex-direction: column; gap: .6rem; padding-top: 1rem; }
 .step h3 { display: flex; align-items: center; gap: .65rem; font-size: clamp(1rem, 1.5vw, 1.14rem); line-height: 1.2; }
-.step-number { display: grid; flex: none; place-items: center; color: var(--berry); font: bold 1.35rem/1 var(--display); font-variant-numeric: lining-nums; }
+.step-number { display: grid; flex: none; place-items: center; color: var(--berry); font: bold 1.35rem/1 var(--mono); font-variant-numeric: lining-nums; }
 .step-body p { margin: 0; color: var(--muted); font-size: .98rem; }
 .step-body .step-note { margin-top: auto; padding-top: .25rem; color: var(--berry); font-size: .9rem; }
 .step-actions { display: flex; flex-wrap: wrap; gap: .35rem .75rem; margin-top: auto; padding-top: .35rem; }
@@ -240,8 +224,6 @@ nav a[aria-current="page"] { color: var(--accent); text-decoration: underline; t
 .voice-tip h2 { margin-bottom: .2rem; font-family: inherit; font-size: 1rem; }
 .voice-tip p { margin: 0; color: var(--muted); font-size: .98rem; }
 .voice-keys { display: flex; flex: none; align-items: center; gap: 4px; }
-.voice-keys span { width: 3px; height: 11px; border-radius: 2px; background: var(--berry); }
-.voice-keys span:nth-of-type(2), .voice-keys span:nth-of-type(3) { height: 22px; }
 .voice-keys kbd { display: grid; width: 32px; height: 32px; margin-inline: .12rem; place-items: center; border: 1px solid #6e97ac; border-radius: .35rem; background: var(--pine); box-shadow: 0 3px 0 var(--pine-deep); color: #fff; font: 700 .95rem var(--mono); }
 
 /* ---------- Footer ---------- */
@@ -286,7 +268,6 @@ footer { border-top: 1px solid #31384a; background: var(--pine-deep); }
   .step-visual { min-height: 118px; }
   .voice-tip { gap: .75rem; padding-inline: .85rem; }
   .voice-keys { gap: 2px; }
-  .voice-keys span { width: 2px; }
   .footer-inner { flex-wrap: wrap; gap: .4rem 1rem; padding-block: .85rem; }
 }
 

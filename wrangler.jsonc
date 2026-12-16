@@ -1,0 +1,6 @@
+{
+  "name": "xqcupdates-minecraft",
+  "compatibility_date": "2026-12-08",
+  "assets": { "directory": "./site" }
+  // Your own domain: "routes": [{ "pattern": "minecraft.example.com", "custom_domain": true }]
+}

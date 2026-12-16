@@ -1,7 +1,5 @@
 node_modules/
 .wrangler/
-deploy/cdn/
-deploy/public/
 .env*
 .dev.vars*
 *.log

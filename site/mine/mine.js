@@ -81,7 +81,7 @@
   const here = document.currentScript.src.replace(/[^/]*$/, "");
   const load = (file) => new Promise((resolve, reject) => {
     const img = new Image();
-    img.crossOrigin = "anonymous"; // the files come from cdn.fibo.lol
+    img.crossOrigin = "anonymous"; // in case the files are served from another domain
     img.onload = () => resolve(img);
     img.onerror = reject;
     img.src = here + file;
