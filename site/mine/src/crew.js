@@ -16,7 +16,7 @@ import sSkibze from "./tex/crew/Skibze.png";
 import sTeddy from "./tex/crew/SleepyyTeddy.png";
 import sStup from "./tex/crew/stupdity503.png";
 import sVeamoth from "./tex/crew/Veamoth.png";
-import sXdoda from "./tex/crew/XdodaXpng.png";
+import sXdoda from "./tex/crew/XdodaX.png";
 import sZaynom from "./tex/crew/Zaynom.png";
 
 const TAU = Math.PI * 2, { sin, cos, abs, max, min } = Math;
@@ -128,7 +128,7 @@ const CREW = [
   { name: "stupdity503", skin: sStup, act: "spin", at: [51, 45], tall: [80.9, 54.4] },
   { name: "Veamoth", skin: sVeamoth, act: "wave", slim: true, at: [57.6, 44.8], tall: [85.8, 54.4] },
   { name: "Ceeb_The_Rock", skin: sCeeb, act: "dance", at: [64.4, 44.4], tall: [92, 54.4] },
-  { name: "XdodaXpng", skin: sXdoda, act: "flex", at: [75.2, 46.6], tall: [96, 54.2] },
+  { name: "XdodaX", skin: sXdoda, act: "flex", at: [75.2, 46.6], tall: [96, 54.2] },
   { name: "Cluft", skin: sCluft, act: "walk", at: [51.6, 40.6], to: 60.5, pace: 1.7, tall: [99.6, 55] },
   { name: "HogSqueezer1ST", skin: sHog, act: "walk", at: [67.4, 39.8], to: 73.6, pace: 1.5, tall: [89, 54] },
   { name: "RetakeEden", skin: sEden, act: "stargaze", at: [64.5, 31.4], roof: true, tall: [100.4, 57.6] },

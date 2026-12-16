@@ -53,9 +53,9 @@ const HOP = (s, p, name, u, at, x, z) => { // teleport: gone in a purple cloud h
 const ring = (s, t) => { if (t % 1.1 < .75) s.over("SleepyyTeddy", "bang"); };
 
 const CHEST = (p, s, locked) => {
-  Object.assign(p.XdodaXpng, { x: -2.5, z: .2 }); Object.assign(p.Cluft, { x: 2.5, z: .2 }); Object.assign(p.HogSqueezer1ST, { x: 4.9, z: -1.3 });
+  Object.assign(p.XdodaX, { x: -2.5, z: .2 }); Object.assign(p.Cluft, { x: 2.5, z: .2 }); Object.assign(p.HogSqueezer1ST, { x: 4.9, z: -1.3 });
   s.prop("chest", 0, -.1);
-  move.face(p.XdodaXpng, 0, .75); move.face(p.Cluft, 0, .75); p.HogSqueezer1ST.yaw = -.5;
+  move.face(p.XdodaX, 0, .75); move.face(p.Cluft, 0, .75); p.HogSqueezer1ST.yaw = -.5;
   if (locked) s.icon("lock", 0, 3.1, 0, 1);
 };
 const TRAVEL = (p, home = false, s = null) => {
@@ -90,11 +90,11 @@ const LOUNGE = (p) => {
 
 const SETS = {
   chests: {
-    at: [42, 47], cast: ["XdodaXpng", "Cluft", "HogSqueezer1ST"],
+    at: [42, 47], cast: ["XdodaX", "Cluft", "HogSqueezer1ST"],
     scenes: {
       "/cprivate"(p, u, t, s) { // locked, and the neighbour finds out
         CHEST(p, s, u > .5);
-        const me = p.XdodaXpng, hog = p.HogSqueezer1ST;
+        const me = p.XdodaX, hog = p.HogSqueezer1ST;
         if (u < 0) return move.type(me, t);
         move.click(me, u, .4);
         s.once("lock", u, .5, () => s.sparkle(0, 3, "gold"));
@@ -106,7 +106,7 @@ const SETS = {
       },
       "/cmodify +"(p, u, t, s) { // a friend gets in
         CHEST(p, s, u < .55);
-        const me = p.XdodaXpng, pal = p.Cluft;
+        const me = p.XdodaX, pal = p.Cluft;
         if (u < 0) return move.type(me, t);
         move.click(me, u, .4);
         s.once("key", u, .55, () => s.sparkle(0, 3, "gold"));
@@ -119,7 +119,7 @@ const SETS = {
       },
       "/cmodify -"(p, u, t, s) { // and out again
         CHEST(p, s, u > .6);
-        const me = p.XdodaXpng, pal = p.Cluft;
+        const me = p.XdodaX, pal = p.Cluft;
         pal.x = 1.6;
         if (u < 0) { move.type(me, t); move.reach(pal); s.lid(1); return; }
         move.click(me, u, .4);
@@ -131,7 +131,7 @@ const SETS = {
       },
       "/cremove"(p, u, t, s) { // open house
         CHEST(p, s, u < .5);
-        const me = p.XdodaXpng, pal = p.Cluft, hog = p.HogSqueezer1ST;
+        const me = p.XdodaX, pal = p.Cluft, hog = p.HogSqueezer1ST;
         if (u < 0) return move.type(me, t);
         move.click(me, u, .4);
         if (during(u, .5, 1.1)) s.icon("lock", (u - .5) * 1.4, 3.1 - (u - .5) ** 2 * 7, .6, 1, (u - .5) * 4);
@@ -141,11 +141,11 @@ const SETS = {
       },
       "/cinfo"(p, u, t, s) { // whose is it?
         CHEST(p, s, true);
-        const me = p.Cluft, owner = p.XdodaXpng;
+        const me = p.Cluft, owner = p.XdodaX;
         me.x = 1.9;
         if (u < 0) return move.type(me, t);
         move.click(me, u, .4);
-        if (u > .6) { me.hx = -.25; me.look = 0; s.label("XdodaXpng", 0, 4.95); }
+        if (u > .6) { me.hx = -.25; me.look = 0; s.label("XdodaX", 0, 4.95); }
         if (u > 1.3) { owner.yaw = .2; move.wave(owner, t); }
       },
     },
