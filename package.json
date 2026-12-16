@@ -1,0 +1,17 @@
+{
+  "name": "xqcupdates-minecraft",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website of the xQcUpdates Christmas Minecraft server",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8124 --bind 127.0.0.1 --directory site",
+    "build": "esbuild site/mine/src/hero.js --bundle --minify --format=iife --loader:.png=dataurl --legal-comments=eof --outfile=site/mine/hero.bundle.js",
+    "deploy": "sh deploy/publish.sh",
+    "deploy:files": "sh deploy/publish.sh cdn"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}
